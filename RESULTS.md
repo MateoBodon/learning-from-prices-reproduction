@@ -1,5 +1,10 @@
 # Reproduced results
 
+The [correction](docs/PARTIAL_ORBIT.md) changes partial-map
+finite-horizon results from v1.0.2. At the displayed benchmark the first
+returned signal loading is `68/103`. Both public paths now give identical
+coefficient and price errors at every listed horizon.
+
 The clean build verifies the following exact or certified quantities:
 
 - Article/updater-H private root:
@@ -20,6 +25,9 @@ The clean build verifies the following exact or certified quantities:
 - Persistence checks: 244 source-sweep and 25,068 grid cell-by-band checks,
   with zero mismatches; every unstable path remains above the largest reported
   error band at iteration 1,000.
+- The independent audit visits 8,200,000 updates and checks 32,800
+  persistence decisions and 196,800 finite-horizon agreement flags,
+  including unstable settings. These overlap the earlier guard's scope.
 
 The build preserves undefined states as typed outcomes rather than converting
 them to numerical zeros or dropping them. The detailed exact values, decimal

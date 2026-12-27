@@ -16,6 +16,7 @@ import math
 import sys
 import mpmath as mp
 from fractions import Fraction as F
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -254,33 +255,54 @@ def partial_map(
     )
 
 
-def partial_closed(a: F, b: F, c: F, h: F, k: int) -> tuple[str, tuple[F, ...] | None]:
-    """Deposited zero-start orbit, indexed by map applications k>=1."""
-    if k < 1:
-        return "START_ZERO", (F(0), F(0), F(0), F(0))
+@lru_cache(maxsize=32)
+def partial_parameters(
+    a: F, b: F, c: F, h: F
+) -> tuple[tuple[F, ...], F, F, int | None]:
+    """Zero-start constants. Detect an earlier pole even when K skips over it."""
+    if min(a, b, c) <= 0 or not 0 < h <= 1:
+        raise ValueError("positive variances and 0 < h <= 1 required")
     star = partial_root(a, b, c, h)
     e = h * h + A * A * b * c
-    hb = h + A * A * b * c
-    p = b * e + a * h * hb
     eps = h * (1 - h) / e
-    delta = b * h * (1 - h) / p
-    status, first = partial_map((F(0), F(0), F(0), F(0)), a, b, c, h)
-    assert status == "DEFINED" and first is not None
-    r = first[2] * (1 + delta) - star[2]
-    x = (-eps) ** (k - 1)
+    delta = eps * star[0]
+    pole = None
+    if eps > 1 and delta < 1:
+        # Reduced fractions give a short divisibility test, even close to 1.
+        # A pole requires 1/delta == eps**K for an odd positive integer K.
+        numerator, denominator = (1 / delta).as_integer_ratio()
+        base, divisor = eps.as_integer_ratio()
+        k = 0
+        while numerator % base == 0 and denominator % divisor == 0:
+            numerator //= base
+            denominator //= divisor
+            k += 1
+        if numerator == denominator == 1 and k % 2:
+            pole = k
+    return star, eps, delta, pole
+
+
+def partial_closed(a: F, b: F, c: F, h: F, k: int) -> tuple[str, tuple[F, ...] | None]:
+    """K counts returned map updates. The zero-state proxy is internal."""
+    if k < 0:
+        raise ValueError("negative iteration")
+    if k == 0:
+        return "START_ZERO", (F(0),) * 4
+    star, eps, delta, pole = partial_parameters(a, b, c, h)
+    if pole is not None and k >= pole:
+        return ("EXACT_POLE" if k == pole else "AFTER_POLE"), None
+    x = (-eps) ** k
     d = 1 + delta * x
-    if d == 0:
-        return "EXACT_POLE", None
     ps = star[1] / d
-    return "DEFINED", (1 - ps, ps, (star[2] + r * x) / d, -A * b * ps / h)
+    return "DEFINED", (1 - ps, ps, star[2] * (1 - x) / d, -A * b * ps / h)
 
 
 def finite_closed_orbit_pole(a: F, b: F, c: F, h: F) -> tuple[int | None, int]:
     """Return an exact pole K, if any, and the monotone crossing exponent.
 
-    The closed-orbit denominator is 1 + delta*(-epsilon)**n with n=K-1.
-    Since epsilon and delta are nonnegative, a zero requires odd n and
-    epsilon**n == 1/delta.  For epsilon != 1 the positive powers are strictly
+    The closed-orbit denominator is 1 + delta*(-epsilon)**K.
+    Since epsilon and delta are nonnegative, a zero requires odd K and
+    epsilon**K == 1/delta.  For epsilon != 1 the positive powers are strictly
     monotone, so an exact rational scan stops at the unique crossing.
     """
     e = h * h + A * A * b * c
@@ -292,7 +314,7 @@ def finite_closed_orbit_pole(a: F, b: F, c: F, h: F) -> tuple[int | None, int]:
         return None, 0
     target = 1 / delta
     if epsilon == 1:
-        return ((2 if target == 1 else None), 1)
+        return ((1 if target == 1 else None), 1)
     if epsilon < 1 and target >= 1:
         return None, 0
     if epsilon > 1 and target <= 1:
@@ -308,7 +330,7 @@ def finite_closed_orbit_pole(a: F, b: F, c: F, h: F) -> tuple[int | None, int]:
             power *= epsilon
             exponent += 1
     if power == target and exponent % 2 == 1:
-        return exponent + 1, exponent
+        return exponent, exponent
     return None, exponent
 
 
@@ -355,7 +377,7 @@ def run_finite_pole_guard() -> dict[str, Any]:
         "prespecified_grid_cells_checked": grid_checked,
         "exact_finite_poles": 0,
         "maximum_monotone_crossing_exponent_checked": maximum_crossing_exponent,
-        "proof_method": "exact rational monotone power scan of 1 + delta*(-epsilon)^(K-1); at most one positive-magnitude crossing when epsilon != 1",
+        "proof_method": "exact rational monotone power scan of 1 + delta*(-epsilon)^K; at most one positive-magnitude crossing when epsilon != 1",
     }
 
 
@@ -401,73 +423,42 @@ def fprice(v: tuple[float, ...], star: tuple[float, ...]) -> float:
 
 
 def partial_float_path(a: F, b: F, c: F, h: F) -> list[tuple[float, ...]]:
-    star = partial_root(a, b, c, h)
-    af, bf, cf, hf = map(float, (a, b, c, h))
-    sf = tuple(map(float, star))
-    e = hf * hf + 4 * bf * cf
-    hb = hf + 4 * bf * cf
-    p = bf * e + af * hf * hb
-    eps = hf * (1 - hf) / e
-    delta = bf * hf * (1 - hf) / p
-    status, first = partial_map((F(0),) * 4, a, b, c, h)
-    assert status == "DEFINED" and first
-    r = float(first[2]) * (1 + delta) - float(star[2])
+    """Display only. Avoid floating-point overflow on expanding paths."""
     path = []
-    x = 1.0
-    for _k in range(1, 1001):
-        d = 1 + float(delta) * x
-        ps = sf[1] / d
-        path.append((1 - ps, ps, (sf[2] + r * x) / d, -2 * bf * ps / hf))
-        x *= -eps
+    for k in range(1, 1001):
+        status, state = partial_closed(a, b, c, h, k)
+        if state is None:
+            raise ValueError((k, status))
+        path.append(tuple(map(float, state)))
     return path
 
 
+@lru_cache(maxsize=128)
 def partial_error_exact(a: F, b: F, c: F, h: F, k: int) -> F:
-    """Closed-form exact infinity-norm error for the special-start orbit."""
-    star = partial_root(a, b, c, h)
-    e = h * h + A * A * b * c
-    hb = h + A * A * b * c
-    p = b * e + a * h * hb
-    eps = h * (1 - h) / e
-    delta = b * h * (1 - h) / p
-    status, first = partial_map((F(0),) * 4, a, b, c, h)
-    assert status == "DEFINED" and first
-    r = first[2] * (1 + delta) - star[2]
-    x = (-eps) ** (k - 1)
-    den = abs(1 + delta * x)
-    if den == 0:
-        raise ZeroDivisionError("partial closed-orbit pole")
-    base = star[1] * delta
-    constant = max(abs(base), abs(r - star[2] * delta), abs(A * b * base / h))
-    return constant * abs(x) / (den * vinf(star))
+    """Normalized infinity-norm error after K actual updates from zero."""
+    status, state = partial_closed(a, b, c, h, k)
+    if state is None:
+        raise ValueError((k, status))
+    star, _, _, _ = partial_parameters(a, b, c, h)
+    return rel_coeff(state, star)
 
 
 def partial_boundary_distance_exact(a: F, b: F, c: F, h: F, k: int) -> F:
     """Exact normalized distance to the singular-boundary limit."""
-    star = partial_root(a, b, c, h)
-    e = h * h + A * A * b * c
-    hb = h + A * A * b * c
-    p = b * e + a * h * hb
-    eps = h * (1 - h) / e
-    delta = b * h * (1 - h) / p
+    star, _, delta, _ = partial_parameters(a, b, c, h)
     if delta == 0:
         raise ValueError("no singular boundary when delta is zero")
-    status, first = partial_map((F(0),) * 4, a, b, c, h)
-    assert status == "DEFINED" and first
-    r = first[2] * (1 + delta) - star[2]
-    x = (-eps) ** (k - 1)
-    den = abs(1 + delta * x)
-    if den == 0:
-        raise ZeroDivisionError("partial closed-orbit pole")
-    ps = abs(star[1] / den)
-    qgap = abs(delta * star[2] - r) / (abs(delta) * den)
-    pzgap = abs(A * b * star[1] / (h * den))
-    return max(ps, qgap, pzgap) / vinf(star)
+    status, state = partial_closed(a, b, c, h, k)
+    if state is None:
+        raise ValueError((k, status))
+    boundary = (F(1), F(0), -star[2] / delta, F(0))
+    return vinf(x - y for x, y in zip(state, boundary)) / vinf(star)
 
 
 def partial_price_error_exact(a: F, b: F, c: F, h: F, k: int) -> F:
     status, v = partial_closed(a, b, c, h, k)
-    assert status == "DEFINED" and v
+    if v is None:
+        raise ValueError((k, status))
     return rel_price(v, partial_root(a, b, c, h))
 
 

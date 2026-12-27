@@ -7,10 +7,10 @@
   "surfaces": {
     "deposited_sweep": {
       "minimum_unstable_k1000_error": {
-        "decimal": 2.4708397100919735,
+        "decimal": 0.7233488372093023,
         "exact_representation": "closed_form_rational",
         "exact_zero": false,
-        "log10_absolute": 0.39284457248413673,
+        "log10_absolute": -0.14065221233340708,
         "sign": 1
       },
       "persistent_classifier_mismatches": 0,
@@ -22,10 +22,10 @@
     },
     "prespecified_grid": {
       "minimum_unstable_k1000_error": {
-        "decimal": 1.0,
+        "decimal": 0.6527237782883899,
         "exact_representation": "closed_form_rational",
         "exact_zero": false,
-        "log10_absolute": 0.0,
+        "log10_absolute": -0.18527056595985414,
         "sign": 1
       },
       "persistent_classifier_mismatches": 0,

@@ -12,7 +12,7 @@ export PYTHONPATH :=
 export MPLBACKEND := Agg
 
 .NOTPARALLEL:
-.PHONY: all rebuild theory analysis assets manifest verify release clean
+.PHONY: all rebuild theory analysis assets manifest verify release clean test-partial audit-partial
 
 all: theory analysis assets manifest verify
 
@@ -32,7 +32,13 @@ assets: analysis
 manifest: assets
 	$(PYTHON) replication/build_release.py --manifest-only
 
-verify: theory assets manifest
+test-partial:
+	$(PYTHON) replication/test_partial.py -v
+
+audit-partial:
+	$(PYTHON) replication/audit_partial.py
+
+verify: theory assets manifest test-partial
 	$(PYTHON) replication/verify_reproduction.py
 
 release: rebuild

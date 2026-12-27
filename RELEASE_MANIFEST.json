@@ -1,8 +1,10 @@
 {
-  "creator": {
+  "base_release": "v1.0.2",
+  "base_release_creator": {
     "name": "Mateo Bodon",
     "orcid": "https://orcid.org/0009-0004-5012-835X"
   },
+  "correction_credit": "OpenAI Codex generated the correction and checks. Mateo Bodon approved the results.",
   "entries": [
     {
       "bytes": 659,
@@ -20,9 +22,9 @@
       "sha256": "657062bd6c016c431fe7658173ba3611697eeb21357fd82faef0b7d21a491c3f"
     },
     {
-      "bytes": 825,
+      "bytes": 824,
       "path": "CITATION.cff",
-      "sha256": "041f13a9ea9e76772117a21b7d29f3d019ac4619ac1a1c241b43251cfcf66f53"
+      "sha256": "3adc238681b396701c585f20cd85db5cfc93cb9bd628e0734d162837eb016d15"
     },
     {
       "bytes": 672,
@@ -35,9 +37,9 @@
       "sha256": "32fa546ea6d5f2764a6830e5dd29a8469f34e9b8957645340080dd83ab909a25"
     },
     {
-      "bytes": 971,
+      "bytes": 1124,
       "path": "Makefile",
-      "sha256": "9bb5217820c63a53bcd11d17f84cb7ce11381b4097dbe286174899ee85fe79df"
+      "sha256": "ee2d071b23bd55b7c76389d48c191135738fa5f1c472f8b404b4ca9f749e6ee9"
     },
     {
       "bytes": 753,
@@ -50,24 +52,29 @@
       "sha256": "070f6f3068158d19fc688f9e5217b1b2d1cfce0603170cfeaeacc0decf8d097f"
     },
     {
-      "bytes": 3693,
+      "bytes": 5311,
       "path": "README.md",
-      "sha256": "27e0e3f5639b0215e0191708d23a73eb6e81ea9147812f14da480378c9e735b8"
+      "sha256": "a71d97bd3f35491269eafafcb84a422568d17a37f646fa4d8ea6ac717ef33428"
     },
     {
-      "bytes": 1304,
+      "bytes": 1773,
       "path": "RESULTS.md",
-      "sha256": "8df0341a6aea1d2baf12163af39e334ebdc8faad54af50bdbceee0c5a666674f"
+      "sha256": "1f2e4a270fd5cf349eeb8a9fdc02b58a9cf50ba62a7e02fbd28bd9ad905950ca"
     },
     {
-      "bytes": 1587,
+      "bytes": 1770,
       "path": "docs/FIGURE_DESCRIPTIONS.md",
-      "sha256": "c2d4bbfaef44bd35e25f7751be8a65b0c0d905b8be8eb5ad143768d02d93fb54"
+      "sha256": "300be1b99260f02490504a4cc3a401ef914f5e0b6beb9a6dc55817ff01fe9b01"
     },
     {
-      "bytes": 20342,
+      "bytes": 5019,
+      "path": "docs/PARTIAL_ORBIT.md",
+      "sha256": "80352443d8f0354874d2b3534697e27e748c025dfdc3fbbe550176aebe053ec0"
+    },
+    {
+      "bytes": 24360,
       "path": "figures/Fig1_stability_regions.pdf",
-      "sha256": "7b2d617cb5fd6361a60a55a8a2b5ae291b50d24f0d46301d0bd5ec9b8ed68955"
+      "sha256": "a50bc5ed3cfa4464782e75727b55f169f34f4185334e6b0b5042edf72d5a3d16"
     },
     {
       "bytes": 111490,
@@ -75,19 +82,19 @@
       "sha256": "18c0a457ea77e19f203b1766e31e8a0895f50a9a99c7f50f64b96c2e4168b642"
     },
     {
-      "bytes": 23046,
+      "bytes": 27616,
       "path": "figures/Fig2_finite_iteration_error.pdf",
-      "sha256": "2299cd9abacce949b17689da266460e25b06d34f3a83babcbc8363041a9598cd"
+      "sha256": "86bbff5230143e0513f5df7534d962c73156fd6d5be10f78481ee01eb9caa642"
     },
     {
-      "bytes": 207274,
+      "bytes": 203382,
       "path": "figures/Fig2_finite_iteration_error.png",
-      "sha256": "bbba497d060c74606118d548e7dba9ab3a12d986c5109c36755797c2350fbff2"
+      "sha256": "a165f7daff93c2c6d2c58e29b2b3ff4bf203289746781efafc3c6bc756f7774e"
     },
     {
-      "bytes": 22470,
+      "bytes": 26503,
       "path": "figures/Fig3_pole_geometry.pdf",
-      "sha256": "57138341cba1a7d6b44e7fd0a6c8a5ddcd2e256b0e0ca4a5fbe4bca8c20ed5dc"
+      "sha256": "56146bf2522f0b24c5abbe2726d9630545bffc5837d0bd72519ff2207af88c96"
     },
     {
       "bytes": 147764,
@@ -95,9 +102,9 @@
       "sha256": "600783952b3d6fa95fd31426505f9d43ca1a8dc3a782d8635cba9704f36381d1"
     },
     {
-      "bytes": 18549,
+      "bytes": 22572,
       "path": "figures/Fig4_private_map_paths.pdf",
-      "sha256": "305f7aae3942599f17565b219f5df568b02b1566d41a4a742b08aad22adf01cd"
+      "sha256": "5e10ad22c9837c003d9db89366f30eb4e7ebbd7fcd4a3be1e172f229af7f6908"
     },
     {
       "bytes": 184010,
@@ -115,9 +122,14 @@
       "sha256": "7c6e7565772f74d48452adf4bf45e24aa0a0b87000cb5d634bfc6b5b979d4560"
     },
     {
-      "bytes": 3678,
+      "bytes": 5321,
+      "path": "replication/audit_partial.py",
+      "sha256": "32911e943addf8b7605c49d1bfaaf68d2766aebdb4baef395af18741c313a90a"
+    },
+    {
+      "bytes": 3854,
       "path": "replication/build_release.py",
-      "sha256": "cfb0286ea454a96bb535f964c00d0e9796a4d256c52e99703cf8707b32e27e16"
+      "sha256": "6b3b6c971c47e196904c0d91ab9fa0b2f5429ab1bb16beee35642d798b34e739"
     },
     {
       "bytes": 4596,
@@ -130,19 +142,24 @@
       "sha256": "83c01389d7fa1bebd5deaec33a76e9f4024e147abff73c4e6872aedb0dd362d7"
     },
     {
-      "bytes": 2082,
+      "bytes": 2188,
       "path": "replication/file_inventory.py",
-      "sha256": "d63558021dfb99a8288dd213d13fa3cc5f3fc1c28216b08c455d1d8fec32befd"
+      "sha256": "fe25822724c8ba9f5856e1e06ffc27ae4da7716abc76db942d8bf7b5d2eb813f"
     },
     {
-      "bytes": 14927,
+      "bytes": 14977,
       "path": "replication/render_assets.py",
-      "sha256": "4126d0b1c2922d1bb4145c265326afa3a5511b56c48bb6fb3a27dc9d4eaf5eba"
+      "sha256": "d92b658afcc0bc84fed6c3e71b4538cd1c136559d977388fe3228a26141dba92"
     },
     {
-      "bytes": 55032,
+      "bytes": 54841,
       "path": "replication/run_analysis.py",
-      "sha256": "c04f16d53178106d1bb41e16f6a8aefd5d9b48d3bb83e13ee7e6e8e8d03b993c"
+      "sha256": "b19b63f39114a27ea37743c6970783a06c5d37b90184e814c83cb1a965006405"
+    },
+    {
+      "bytes": 4234,
+      "path": "replication/test_partial.py",
+      "sha256": "6f9259764fa41d512738190877e043ba386b558b72900e31127a20f0a69dc0bd"
     },
     {
       "bytes": 4193,
@@ -150,9 +167,9 @@
       "sha256": "637dd0aaaf46aeeee142cb50fe9a44787b897e91394838615edb82b949516d3b"
     },
     {
-      "bytes": 20271,
+      "bytes": 20979,
       "path": "replication/verify_reproduction.py",
-      "sha256": "c2336efd95a18d14f33245beb0733b0d5d62eeb694babc1dd89b34fecdfb97e8"
+      "sha256": "49bc3a74b285270d5ed01db3470a9a7367693f25c7fabad2777c462181583cb6"
     },
     {
       "bytes": 59,
@@ -162,7 +179,7 @@
     {
       "bytes": 992,
       "path": "results/RESULTS_MANIFEST.json",
-      "sha256": "a800f385f4d85c9e60fadf350cfff399cad5f7bd823f6ae7ea403393cab9bc3b"
+      "sha256": "99c45824abb98ee0426f6664826108c09f36d9ec0bb18770832dafb60e5ddd1a"
     },
     {
       "bytes": 901505,
@@ -170,19 +187,19 @@
       "sha256": "1b1dbf7ccfdc02389c9987d15a0c586de15db2b3f208df80fcc9ce60ac470f65"
     },
     {
-      "bytes": 21409,
+      "bytes": 21416,
       "path": "results/finite_horizon_sensitivity.json",
-      "sha256": "7dfa7e6548b5ee6b0437ff08989aa53703a92b9281e1d3d7423c4cff69f4c76c"
+      "sha256": "4c1bea2a2d8fe4bafdaad01410a0a53de3f1e736f64d0d18d8f452a66b62850f"
     },
     {
-      "bytes": 394,
+      "bytes": 390,
       "path": "results/finite_pole_certificate.json",
-      "sha256": "3097c73951d2e9708dee1390dd3a76c42a48d9f802c1b640af3d548b5506f5a9"
+      "sha256": "803efc830bb89b2db84bbc3401224cf2a90519b1ef3afa6b4c7a9b145265e62e"
     },
     {
-      "bytes": 1500,
+      "bytes": 1533,
       "path": "results/persistence_certificate.json",
-      "sha256": "4ea65700590aa617e5e1d02a618d6c78e483a1483b95e917bd0c21478c61820c"
+      "sha256": "e33ce5f6acfb4e562e30e53952b6fabf8ba0e17cac9d09956bd3060495edf43e"
     },
     {
       "bytes": 15385,
@@ -190,19 +207,19 @@
       "sha256": "e08a1b080bae026b0bef32f2d137e993c10775f0a8e15ac6c30d9f2140582968"
     },
     {
-      "bytes": 15695,
+      "bytes": 16011,
       "path": "results/source_sweep_cells.csv",
-      "sha256": "b47dd2f45dced8b69f0ec62b8b5a11cdee07be1447000c3c11efa83eaa30e5f1"
+      "sha256": "66f4999419cc5ddd077fbe2017e6fe989d837de8c3f421918a6fc2b8fa547cc0"
     },
     {
-      "bytes": 25171350,
+      "bytes": 25102688,
       "path": "results/stability_grid.json",
-      "sha256": "9e9612c7c3fb0918271c556b0a20216bd621d52632d69c9f4b713c69c2e9d0de"
+      "sha256": "54410e233b3dba951667b5e7ba864e95b34344ee9beb9147fcedb54e959cf680"
     },
     {
-      "bytes": 985502,
+      "bytes": 970171,
       "path": "results/stability_grid_cells.csv",
-      "sha256": "90ac1aa2661ce8db89c481b30f47616d5a4d69c5f8c9fc0013557121fea48f2e"
+      "sha256": "0d77026d5642aa5ec46f7e6f0d9d9723a9a494c26f320db76eec191c14ba7a28"
     },
     {
       "bytes": 128094,
@@ -251,10 +268,10 @@
     }
   ],
   "license": "BSD-3-Clause",
-  "release_date": "2026-08-17",
+  "publication_status": "development build",
   "schema": "learning-from-prices-public-release-manifest-v1",
   "scope": "independent code, documentation, and lawful derived results; no manuscript or third-party source files",
   "status": "PASS",
-  "tag": "v1.0.2",
-  "version": "1.0.2"
+  "tag": "v1.0.3-dev.2",
+  "version": "1.0.3-dev.2"
 }

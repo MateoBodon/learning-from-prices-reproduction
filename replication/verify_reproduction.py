@@ -13,7 +13,14 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from file_inventory import FIGURE_NAMES, PUBLIC_FILES, RESULT_NAMES, TABLE_NAMES
+import audit_partial
+from file_inventory import (
+    FIGURE_NAMES,
+    PUBLIC_FILES,
+    RELEASE_VERSION,
+    RESULT_NAMES,
+    TABLE_NAMES,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.set_int_max_str_digits(0)
@@ -120,7 +127,7 @@ def check_environment() -> dict[str, str]:
     return observed
 
 
-def check_science() -> dict[str, int]:
+def check_science() -> dict:
     require_exact_names("results", RESULT_NAMES)
     stability = load_json("results/stability_grid.json")
     if stability.get("schema") != "learning-from-prices-stability-grid-v1":
@@ -174,6 +181,15 @@ def check_science() -> dict[str, int]:
         or len(starts.get("private_scalar_starts", {})) != 7
     ):
         raise SystemExit("starting-value case set mismatch")
+    # Two independent public artifacts must use the same update clock.
+    benchmark = "partial_revelation_benchmark"
+    closed = horizon["branches"][benchmark]
+    direct = starts["branches"][benchmark]["deposited_zero"]["horizons"]
+    if set(closed["horizons"]) != {str(k) for k in audit_partial.HORIZONS}:
+        raise SystemExit("partial benchmark horizon set mismatch")
+    for k, metrics in closed["horizons"].items():
+        if direct[k] != {"status": "DEFINED", **metrics}:
+            raise SystemExit(f"direct and closed partial benchmark disagree at K={k}")
     for row in starts["private_scalar_starts"].values():
         if row.get("full_vector_completion") != "SCALAR_REDUCTION_ONLY":
             raise SystemExit("starting-value scope mismatch")
@@ -289,6 +305,7 @@ def check_science() -> dict[str, int]:
         "source_sweep_unstable": 39,
         "finite_poles": 0,
         "persistence_checks": 25312,
+        "independent_partial_audit": audit_partial.audit(stability),
     }
 
 
@@ -438,7 +455,7 @@ def check_public_scope() -> dict[str, int]:
         'given-names: "Mateo"',
         'orcid: "https://orcid.org/0009-0004-5012-835X"',
         'license: "BSD-3-Clause"',
-        'version: "1.0.2"',
+        f'version: "{RELEASE_VERSION}"',
         'repository-code: "https://github.com/MateoBodon/learning-from-prices-reproduction"',
     ):
         if field not in cff:

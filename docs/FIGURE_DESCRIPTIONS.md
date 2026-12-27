@@ -14,7 +14,9 @@ Six distinctly colored, marked, and dashed curves plot relative coefficient
 error across partial-revelation weights for iterations 1, 2, 3, 10, 99, and
 100. The vertical axis is logarithmic. A shaded band marks the asymptotically
 unstable interval from 0.06 through 0.44, and a vertical line marks the
-displayed benchmark at 0.60.
+displayed benchmark at 0.60. Each K counts returned map updates. The
+logarithmic display clips errors below `10^-18` to its floor, including the
+exact zeros at weight 1. The result files distinguish those cases.
 
 ## Figure 3: Pole geometry
 

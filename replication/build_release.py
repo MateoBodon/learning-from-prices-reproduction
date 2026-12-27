@@ -41,8 +41,10 @@ def build_manifest() -> bytes:
         "status": "PASS",
         "version": RELEASE_VERSION,
         "tag": RELEASE_TAG,
-        "release_date": "2026-08-17",
-        "creator": {
+        "publication_status": "development build",
+        "base_release": "v1.0.2",
+        "correction_credit": "OpenAI Codex generated the correction and checks. Mateo Bodon approved the results.",
+        "base_release_creator": {
             "name": "Mateo Bodon",
             "orcid": "https://orcid.org/0009-0004-5012-835X",
         },

@@ -126,7 +126,7 @@ def figure2():
     ax.axvspan(0.06, 0.44, color=RED, alpha=0.09)
     ax.text(
         0.25,
-        2.8e3,
+        5e2,
         "asymptotically unstable",
         color=RED,
         fontsize=8,
@@ -137,8 +137,8 @@ def figure2():
     ax.set_yscale("log")
     ax.set_ylim(1e-18, 1e4)
     ax.set_xlabel(r"partial-revelation weight $h$")
-    ax.set_ylabel("relative coefficient error")
-    ax.legend(ncol=3, frameon=False, loc="lower left")
+    ax.set_ylabel(r"relative coefficient error (floor $10^{-18}$)")
+    ax.legend(ncol=3, frameon=False, loc="lower center", bbox_to_anchor=(0.31, 0.015))
     save(fig, "Fig2_finite_iteration_error")
 
 
