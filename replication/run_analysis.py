@@ -462,46 +462,52 @@ def partial_price_error_exact(a: F, b: F, c: F, h: F, k: int) -> F:
     return rel_price(v, partial_root(a, b, c, h))
 
 
-def persistent_partial_exact(a: F, b: F, c: F, h: F, band: F) -> int | str:
-    """Return the first listed horizon at which the path enters the band and
-    remains there through K=1000.
+def _partial_band_entry(a: F, b: F, c: F, h: F, band: F, error) -> int | str:
+    """First listed K in band at every update K through 1000, from zero.
 
-    In the stable regime, positivity gives delta<1 and epsilon<1.  The even
-    and odd error subsequences are therefore separately decreasing, so the
-    exact suffix maxima for a listed K<1000 occur at K and K+1.  The specified
-    K=1000 suffix has one point.
+    Use positive rational variances and 0 < h <= 1. Both normalized errors
+    have the form C * abs(x / (1 + delta*x)) with x = (-eps)**K.
+    A pole through K=1000 makes the suffix undefined and raises ValueError.
     """
-    e = h * h + A * A * b * c
-    hb = h + A * A * b * c
-    p = b * e + a * h * hb
-    eps = h * (1 - h) / e
-    delta = b * h * (1 - h) / p
-    if abs(eps) >= 1:
+    if band < 0:
+        raise ValueError("a band must be nonnegative")
+    _, eps, delta, _ = partial_parameters(a, b, c, h)
+    if eps <= 1:
+        # Each parity subsequence is nonincreasing, constant when eps == 1.
+        assert F(0) <= delta < 1
+        for k in HORIZONS:
+            if error(a, b, c, h, k) <= band and (
+                k == 1000 or error(a, b, c, h, k + 1) <= band
+            ):
+                return k
         return "NOT_ATTAINED_BY_1000"
-    assert F(0) <= delta < 1
-    for k in HORIZONS:
-        if partial_error_exact(a, b, c, h, k) <= band and (
-            k == 1000 or partial_error_exact(a, b, c, h, k + 1) <= band
-        ):
-            return k
-    return "NOT_ATTAINED_BY_1000"
+
+    # Instability alone says nothing about the finite suffix. This endpoint
+    # test also rejects any orbit terminated by a pole on or before K=1000.
+    if error(a, b, c, h, 1000) > band:
+        return "NOT_ATTAINED_BY_1000"
+
+    # Infer C at even K=2, then scan backwards with signed integer powers.
+    # Test C*|x| <= band*|1 + delta*x| without building 999 large vectors.
+    scale = error(a, b, c, h, 2) * (eps**-2 + delta)
+    n, d = (-eps).as_integer_ratio()
+    num, den = n**999, d**999
+    for k in range(999, 0, -1):
+        if scale * abs(num) > band * abs(den + delta * num):
+            return next(j for j in HORIZONS if j > k)
+        num //= n
+        den //= d
+    return 1
+
+
+def persistent_partial_exact(a: F, b: F, c: F, h: F, band: F) -> int | str:
+    """First persistent coefficient-band entry through K=1000."""
+    return _partial_band_entry(a, b, c, h, band, partial_error_exact)
 
 
 def persistent_partial_price_exact(a: F, b: F, c: F, h: F, band: F) -> int | str:
-    e = h * h + A * A * b * c
-    hb = h + A * A * b * c
-    p = b * e + a * h * hb
-    eps = h * (1 - h) / e
-    delta = b * h * (1 - h) / p
-    if abs(eps) >= 1:
-        return "NOT_ATTAINED_BY_1000"
-    assert F(0) <= delta < 1
-    for k in HORIZONS:
-        if partial_price_error_exact(a, b, c, h, k) <= band and (
-            k == 1000 or partial_price_error_exact(a, b, c, h, k + 1) <= band
-        ):
-            return k
-    return "NOT_ATTAINED_BY_1000"
+    """First persistent price-band entry through K=1000."""
+    return _partial_band_entry(a, b, c, h, band, partial_price_error_exact)
 
 
 def private_float_path(paper: bool) -> list[tuple[float, ...]]:
@@ -1328,14 +1334,14 @@ def run_stability_grid() -> dict[str, Any]:
 
 
 def expected_persistent_partial(a: F, b: F, c: F, h: F, band: F) -> int | str:
-    """Recheck the prescribed persistent-band rule through K=1000 exactly."""
+    """Recheck the stable-cell shortcut used by run_persistence_guard."""
     e = h * h + A * A * b * c
     hb = h + A * A * b * c
     p = b * e + a * h * hb
     epsilon = h * (1 - h) / e
     delta = b * h * (1 - h) / p
     if epsilon >= 1:
-        return "NOT_ATTAINED_BY_1000"
+        raise ValueError("stable-cell guard requires epsilon below one")
     assert F(0) <= delta < 1
     for k in HORIZONS:
         candidates = [partial_error_exact(a, b, c, h, k)]

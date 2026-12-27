@@ -1,101 +1,116 @@
-# Learning-from-prices reproduction materials
+# Learning from Prices
 
-**Correction to [v1.0.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/v1.0.2)** · Development build 1.0.3-dev.2
+[Results](RESULTS.md) · [Derivation and corrections](docs/PARTIAL_ORBIT.md) · [Rebuild](#rebuild) · [Provenance](PROVENANCE.md)
 
-The earlier
-closed form mixed the initial signal loading with an updated mean-supply
-coefficient. The [correction note](docs/PARTIAL_ORBIT.md) derives the
-consistent path, shows the effect on finite horizons, and explains the
-independent check. The correction changes 13,125 of the 32,400 listed grid
-entries for persistent convergence and 120 of 400 on the separate sweep.
-The grid still has 6,267 stable and 1,833 unstable cells.
+**If the first thousand updates stay close to a fixed point, has the
+model converged?**
 
-Run `make test-partial` to compare the first two exact vectors and exercise
-the pole cases. Run `make audit-partial` to check all 32,800 band decisions
-from the committed data using only Python's standard library. This change
-concerns the reproduction. It does not revise any article or external archive.
+Consider a price rule that puts weight on a signal and on the expected
+supply of an asset. Each round of learning changes those weights. In the
+example below, the normalized coefficient error alternates between
+4.16% and 4.00% forever. Both values clear a 5% test from the first
+update. The rule never settles on one set of weights.
 
-This repository contains Mateo Bodon's independent reproduction code and
-derived numerical materials for the accompanying manuscript, “When Finite
-Learning Looks Reliable: Equilibrium Consistency and Iteration Dynamics in
-Learning from Prices.” The manuscript itself is not distributed here.
+![A two-cycle alternates between 4.16% and 4.00% coefficient error. Update 1,000 meets a 4% limit and 1,001 misses it.](docs/finite-window.svg)
 
-The code checks equilibrium identities, compares the article/updater residual
-with the distinct residual encoded in one deposited fixed-point routine, and
-evaluates the reduced private-map recurrence. This version regenerates
-the finite-horizon, stability, boundary, and price-gap results in this tree.
-The corrected partial-map results may differ from earlier written versions.
-Exact rational arithmetic determines identities and classifications. The
-result records identify floating-point values used for display.
+Tighten the limit to **4%**. Now the only starting point that passes
+through update 1,000 is update 1,000 itself. Extend the window by one
+step and even that answer disappears. The [exact two-cycle](docs/PARTIAL_ORBIT.md#when-a-cycle-stays-in-the-band)
+is a constructed test outside the published grid.
+
+## What changed in the reproduction?
+
+At the benchmark, the calculation starts with a provisional signal
+weight of `4/9`. The first call returns `68/103`. The original shortcut
+combined that provisional signal weight with a supply weight from the
+next step. Recomputing both at the same step changed many answers about
+**when** the path stays close. The long-run stability count held up.
+
+| Test | Result after aligning the first update |
+| --- | ---: |
+| Persistent-band decisions changed on the grid | 13,125 of 32,400 |
+| Decisions changed on the separate sweep | 120 of 400 |
+| Unstable grid settings | 1,833 of 8,100, unchanged |
+| Disagreements with an independent forward calculation | 0 of 32,800 |
+
+A decision asks for the first **listed** starting point after which
+every update through 1,000 meets a given error limit. Each parameter
+setting produces four decisions, one per limit. The forward check visits
+all 8,200,000 updates across the grid and sweep, including the steps
+between listed starting points.
+
+- [v1.0.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/v1.0.2)
+  preserves the earlier release.
+- [1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/9cc1f676775f146569219a4ef8f382282cefc03a)
+  corrected the first update. The counts above compare these two versions.
+- **1.0.3-dev.3**, the development build here, also tests cycles and
+  expanding paths over a finite window. That change leaves every grid
+  and sweep entry intact. [Check the two tables](docs/PARTIAL_ORBIT.md#verification)
+  or [trace an update by hand](docs/PARTIAL_ORBIT.md#a-two-line-diagnostic).
 
 ## Scope
 
-The repository regenerates the independent results, figures, and tables in
-`results/`, `figures/`, and `tables/`. It does not contain or execute the
-third-party MATLAB source associated with the published article. Recorded
-checks from one retained source execution are isolated in
-`provenance/recorded_source_checks.json` and are labeled
-`RECORDED_NOT_REGENERATED` wherever they are used.
+This software accompanies Mateo Bodon’s manuscript *When Finite Learning
+Looks Reliable: Equilibrium Consistency and Iteration Dynamics in Learning
+from Prices*. These corrections apply to the software. They leave the
+manuscript, external archives and cited article untouched.
 
-Two distinctions are important:
+The [results](RESULTS.md) separate the equilibrium in the article from
+the fixed point of a deposited routine. They also show where the 1,833
+unstable paths go. They approach a singular boundary where the signal
+weight vanishes. At exactly zero, the update uses a special starting
+rule that gives a nonzero weight. The limit therefore fails the
+fixed-point test.
 
-- `168773/35773` is the ratio of the two horizon-specific normalized price
-  gaps. `603/103` is the separate ratio of the unnormalized constant-coefficient
-  gaps.
-- The 1,833 unstable paths in the 8,100-cell census approach a
-  branch-dependent singular boundary. That boundary is not a fixed point,
-  equilibrium, attractor, or selected economic outcome.
+The Python code regenerates this repository’s calculations, figures
+and tables. Exact arithmetic determines the classifications. The
+[recorded MATLAB checks](provenance/recorded_source_checks.json) come
+from an earlier execution and carry the label `RECORDED_NOT_REGENERATED`.
+The third-party source and manuscript are excluded.
 
 ## Rebuild
 
-The reference environment is Python 3.12.2 with the exact package versions in
-`requirements.txt`. The complete verifier requires `qpdf`, `pdffonts` and
-`pdfinfo` on PATH. Poppler provides the latter two programs.
+From the repository root, **Python 3.12 and its standard library** suffice
+to check the committed grid and sweep. The audit uses integer arithmetic
+and never calls the closed-form solution.
 
-To check the committed grid and sweep with Python's standard library only,
-run `make audit-partial`. This visits all 1,000 updates at every setting.
-With dependencies installed, `make test-partial` also compares exact vectors
-against the direct map and checks deliberately constructed poles.
+```bash
+make audit-partial
+```
+
+For a full rebuild, use Python 3.12.2 with `qpdf`, `pdffonts` and `pdfinfo`
+on PATH. Poppler supplies the last two programs. A previous [hosted
+run](https://github.com/MateoBodon/learning-from-prices-reproduction/actions/runs/52056453989)
+stopped while setting up Python, before the checks began.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-make rebuild
-```
-
-`make rebuild` removes only enumerated generated files, reruns the symbolic
-checks and independent analysis, redraws the figures and tables, creates a
-checksum manifest, and runs the complete verifier. It neither uses the network
-nor invokes MATLAB.
-
-To build and verify the deterministic versioned archive:
-
-```bash
+make test-partial
 make release
 ```
 
-The release command writes a ZIP, a SHA-256 sidecar, and a copy of the release
-manifest under `dist/`. Archive members are sorted and use fixed timestamps and
-file modes.
+`make test-partial` covers the first two vectors, the two-cycle,
+nearby parameter values, poles and the chart above. `make release`
+runs `make rebuild`, verifies the generated files and writes the archive,
+its SHA-256 digest and a manifest under `dist/`. These targets use local
+files after installation. A rebuild replaces only the listed generated
+files. To recreate the chart by itself, run
+`python replication/plot_cycle.py > dist/cycle.svg` after the release build.
 
-## Results and provenance
-
-- `RESULTS.md` summarizes the main reproduced quantities.
-- `PROVENANCE.md` identifies the external article, appendix, and public source
-  record without redistributing their files.
-- `docs/FIGURE_DESCRIPTIONS.md` supplies text descriptions for the four
-  figures.
-- `RELEASE_MANIFEST.json` binds every distributed file to its SHA-256 digest.
+The [figure guide](docs/FIGURE_DESCRIPTIONS.md) describes the four
+research figures. The [manifest](RELEASE_MANIFEST.json) lists digests
+for each file it covers.
 
 ## Use of generative AI tools
 
-The partial-orbit correction, additional verification, tests, and accompanying
-text were generated by OpenAI Codex. Mateo Bodon confirms that he personally
-read and approved every result before publication and has reaffirmed his
-approval for this correction. The following disclosure describes the work
-on the previously released v1.0.2 materials.
+OpenAI Codex implemented both corrections and their checks. Mateo Bodon
+[personally reviewed and approved every result in 1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/9cc1f676775f146569219a4ef8f382282cefc03a/README.md#use-of-generative-ai-tools).
+The later two-cycle example, figure, finite-window code, tests and
+explanation in this build are Codex work.
+
+The following disclosure concerns the previously released v1.0.2 materials.
 
 Generative-AI tools served as supplementary research and technical aids during
 literature review, for assistance with programming syntax and package use
@@ -109,6 +124,6 @@ for the work.
 
 ## Citation and license
 
-Citation metadata are in `CITATION.cff`. Mateo Bodon's original repository
-contents are licensed under the BSD 3-Clause License. The cited third-party
-research materials are not included or relicensed; see `NOTICE.md`.
+See [CITATION.cff](CITATION.cff) and the [BSD 3-Clause license](LICENSE).
+The [notice](NOTICE.md) explains which third-party materials remain
+outside that license.

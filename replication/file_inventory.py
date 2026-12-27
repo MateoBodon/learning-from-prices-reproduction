@@ -1,6 +1,6 @@
 """Exact file inventory for the public reproduction repository and release."""
 
-RELEASE_VERSION = "1.0.3-dev.2"
+RELEASE_VERSION = "1.0.3-dev.3"
 RELEASE_TAG = f"v{RELEASE_VERSION}"
 ARCHIVE_STEM = f"learning-from-prices-reproduction-{RELEASE_TAG}"
 
@@ -53,6 +53,8 @@ STATIC_FILES = {
     "RESULTS.md",
     "docs/FIGURE_DESCRIPTIONS.md",
     "docs/PARTIAL_ORBIT.md",
+    "docs/finite-window.svg",
+    "replication/plot_cycle.py",
     "provenance/recorded_source_checks.json",
     "references.bib",
     "replication/audit_partial.py",

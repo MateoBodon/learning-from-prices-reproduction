@@ -90,9 +90,66 @@ stability classifications and the labels of the limiting objects resolved
 at K = 1,000 are unchanged. The closed-form correction changes the plotted
 errors in Figure 2 even where an entry stays in the same listed interval.
 
+## When a cycle stays in the band
+
+At `(a,b,c,h,A) = (1,1/100,25/8,1/4,2)`, the multiplier is `-1`.
+The first two returned vectors differ. The third repeats the first,
+so the deterministic map keeps alternating. Both states lie within 5%
+of the fixed point on both measures.
+
+| Error relative to the fixed point | Odd updates | Even updates |
+| --- | ---: | ---: |
+| Coefficients | 26/625 (4.16%) | 1/25 (4%) |
+| Price | 5/148 | 125/3848 |
+
+![Every even update meets 4%. Only step 1,000 starts an unbroken run through the end of this window.](finite-window.svg)
+
+The 5% band qualifies at update 1. Tighten the coefficient band to 4%
+and only update 1,000 qualifies as a starting point. Its suffix has one
+member. Update 1,001 misses again.
+
+In [1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/9cc1f676775f146569219a4ef8f382282cefc03a)
+the two persistence functions rejected every case with `e >= 1`. Even
+a growing deviation can stay small for 1,000 updates. Change only `c` to
+`499975/160016` and `e` becomes `10001/10000`. Both errors still stay
+within 5% throughout the measured window.
+
+### How to check the finite window
+
+Use the zero start, positive rational variances, `0 < h <= 1`, `A = 2`
+and a nonnegative rational band. A pole at or before 1,000 leaves no
+complete suffix. The two persistence functions then raise `ValueError`.
+For a defined path, subtract the fixed vector from the reconstruction above.
+
+```text
+v_K - v* = (x / D) (delta s*, -delta s*, -(1 + delta) q*, -delta z s*).
+```
+
+The coefficient error divides the largest absolute coordinate difference
+by the largest absolute fixed coordinate. The price error uses the same
+ratio of maximum absolute differences to fixed values for prices on
+`[0.5, 1.5]`. The price function is linear in the vector and affine in
+the realization, so the endpoints suffice. Each error therefore equals
+`C |x / D|` for a metric-specific constant `C`.
+
+For `e <= 1`, `0 <= delta < 1`. Errors along each parity never increase.
+Checking the first odd and even members of a suffix suffices when both
+exist. For `e > 1`, first check update 1,000. If it passes, recover
+`C = error(2) (e^(-2) + delta)` and work backwards. For `x = n/d` with
+`d > 0`, the exact test is `C |n| <= band |d + delta n|`. The first
+listed horizon after the last violation qualifies. If none violate the
+band, update 1 qualifies.
+
+OpenAI Codex derived and implemented this check. Neither published design
+contains a boundary case. The [existing certificate](../results/persistence_certificate.json)
+puts the smallest unstable coefficient error at step 1,000 above 65% on
+the grid and above 72% on the sweep. Every such endpoint misses even the
+widest 5% band. The published counts therefore stand.
+
 ## Verification
 
-Run `make test-partial` for direct rational vector comparisons and
+After [installing the dependencies](../README.md#rebuild), run
+`make test-partial` for direct rational vector comparisons. Run
 `make audit-partial` for an independent pass through the committed data.
 The second program reconstructs the parameter design, iterates the affine
 system with integer arithmetic and compares the full coefficient vector
@@ -100,6 +157,19 @@ with its stationary value by cross multiplication. It records the last
 violation of each band across all 1,000 updates. It never calls the
 closed form or assumes that passing two successive points is sufficient.
 The earlier guard uses a shared formula and remains as a consistency check.
+
+To verify the reported changes between versions, save the
+[comparison](https://github.com/MateoBodon/MateoBodon/blob/6fe14b47764be526c64448425158a2f5d2e6413f/guides/convergence.html)
+and [checker](https://github.com/MateoBodon/MateoBodon/blob/6fe14b47764be526c64448425158a2f5d2e6413f/guides/verify_grid.py)
+together outside the repository using **Download raw file**. Save
+the [original table](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/8763c2a00d0bd16a37b6a3c4cbed2baa3aeca9ba/results/stability_grid.json)
+as `original.json` and the
+[corrected table](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/9cc1f676775f146569219a4ef8f382282cefc03a/results/stability_grid.json)
+as `corrected.json`. From that folder run
+`python3 verify_grid.py original.json corrected.json`. This checks the
+32,800 pairs of listed entries and their stability labels. The separate
+agreement flags compare each finite band verdict with asymptotic stability
+at updates 1, 2, 3, 10, 99 and 100.
 
 These tests compare implementations of the same mathematical model. They
 establish internal agreement on the specified paths. They do not establish

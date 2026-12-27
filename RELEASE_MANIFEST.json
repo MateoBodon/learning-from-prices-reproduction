@@ -4,7 +4,7 @@
     "name": "Mateo Bodon",
     "orcid": "https://orcid.org/0009-0004-5012-835X"
   },
-  "correction_credit": "OpenAI Codex generated the correction and checks. Mateo Bodon approved the results.",
+  "correction_credit": "OpenAI Codex generated both corrections and their checks. Mateo Bodon's recorded approval concerns the first-update correction in 1.0.3-dev.2.",
   "entries": [
     {
       "bytes": 659,
@@ -24,7 +24,7 @@
     {
       "bytes": 824,
       "path": "CITATION.cff",
-      "sha256": "3adc238681b396701c585f20cd85db5cfc93cb9bd628e0734d162837eb016d15"
+      "sha256": "e981bddf720fa36d2b601834028ea81d6c337df0f600a5d1e6d69e2d49929446"
     },
     {
       "bytes": 672,
@@ -52,9 +52,9 @@
       "sha256": "070f6f3068158d19fc688f9e5217b1b2d1cfce0603170cfeaeacc0decf8d097f"
     },
     {
-      "bytes": 5311,
+      "bytes": 6261,
       "path": "README.md",
-      "sha256": "a71d97bd3f35491269eafafcb84a422568d17a37f646fa4d8ea6ac717ef33428"
+      "sha256": "8185f0a9797f24cac0acfa1d25338f2402cb4ec034ad8ef3ac647ebf9c397f3e"
     },
     {
       "bytes": 1773,
@@ -67,9 +67,14 @@
       "sha256": "300be1b99260f02490504a4cc3a401ef914f5e0b6beb9a6dc55817ff01fe9b01"
     },
     {
-      "bytes": 5019,
+      "bytes": 8850,
       "path": "docs/PARTIAL_ORBIT.md",
-      "sha256": "80352443d8f0354874d2b3534697e27e748c025dfdc3fbbe550176aebe053ec0"
+      "sha256": "054d3aade49d2fbbc696e205c0acb9430c3325192ac7ab058b9251880ef850c8"
+    },
+    {
+      "bytes": 2470,
+      "path": "docs/finite-window.svg",
+      "sha256": "5174b3d4b1bea4fc556dc256ef36455ac0fb683baecb704d9bd21d3ba2845c3d"
     },
     {
       "bytes": 24360,
@@ -127,9 +132,9 @@
       "sha256": "32911e943addf8b7605c49d1bfaaf68d2766aebdb4baef395af18741c313a90a"
     },
     {
-      "bytes": 3854,
+      "bytes": 3913,
       "path": "replication/build_release.py",
-      "sha256": "6b3b6c971c47e196904c0d91ab9fa0b2f5429ab1bb16beee35642d798b34e739"
+      "sha256": "09e089af25f661d534ab7716ff29b013a79858bdb2ab5c4c7d8ded4c0cb3f08c"
     },
     {
       "bytes": 4596,
@@ -142,9 +147,14 @@
       "sha256": "83c01389d7fa1bebd5deaec33a76e9f4024e147abff73c4e6872aedb0dd362d7"
     },
     {
-      "bytes": 2188,
+      "bytes": 2251,
       "path": "replication/file_inventory.py",
-      "sha256": "fe25822724c8ba9f5856e1e06ffc27ae4da7716abc76db942d8bf7b5d2eb813f"
+      "sha256": "7a435ea73596c5b6ef6450f44ab70ea277e67a73b7a84748daf01d08f6b50095"
+    },
+    {
+      "bytes": 2935,
+      "path": "replication/plot_cycle.py",
+      "sha256": "6f58197b2de330d729c6f3919f87a7f9eb833c061d2bf38a818c44d4a5cf5a5c"
     },
     {
       "bytes": 14977,
@@ -152,14 +162,14 @@
       "sha256": "d92b658afcc0bc84fed6c3e71b4538cd1c136559d977388fe3228a26141dba92"
     },
     {
-      "bytes": 54841,
+      "bytes": 55389,
       "path": "replication/run_analysis.py",
-      "sha256": "b19b63f39114a27ea37743c6970783a06c5d37b90184e814c83cb1a965006405"
+      "sha256": "f1989dc558abaf39596ce66f4dad98042482985f5fe51a6ddeebc91cf271292f"
     },
     {
-      "bytes": 4234,
+      "bytes": 8491,
       "path": "replication/test_partial.py",
-      "sha256": "6f9259764fa41d512738190877e043ba386b558b72900e31127a20f0a69dc0bd"
+      "sha256": "a99001e5fc3b61b02ef8152181b012a03fe2bffc9c605932da114024227981ac"
     },
     {
       "bytes": 4193,
@@ -167,9 +177,9 @@
       "sha256": "637dd0aaaf46aeeee142cb50fe9a44787b897e91394838615edb82b949516d3b"
     },
     {
-      "bytes": 20979,
+      "bytes": 20991,
       "path": "replication/verify_reproduction.py",
-      "sha256": "49bc3a74b285270d5ed01db3470a9a7367693f25c7fabad2777c462181583cb6"
+      "sha256": "5f98145d814fc8ac6d92635dba9d69a47bcb632cb290fb2628ebd155e4678b3b"
     },
     {
       "bytes": 59,
@@ -272,6 +282,6 @@
   "schema": "learning-from-prices-public-release-manifest-v1",
   "scope": "independent code, documentation, and lawful derived results; no manuscript or third-party source files",
   "status": "PASS",
-  "tag": "v1.0.3-dev.2",
-  "version": "1.0.3-dev.2"
+  "tag": "v1.0.3-dev.3",
+  "version": "1.0.3-dev.3"
 }

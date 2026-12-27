@@ -37,6 +37,7 @@ TEXT_SUFFIXES = {
     ".yml",
     ".yaml",
     ".tex",
+    ".svg",
 }
 FORBIDDEN_TERM_DIGESTS = {
     "85c5264188683fb774bb88f3ab468c46ee9a774e458c9bc5ae6e9c91c11f9ef3": "private control-system phrase",
