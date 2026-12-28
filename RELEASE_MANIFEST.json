@@ -27,9 +27,9 @@
       "sha256": "e981bddf720fa36d2b601834028ea81d6c337df0f600a5d1e6d69e2d49929446"
     },
     {
-      "bytes": 672,
+      "bytes": 1728,
       "path": "ENVIRONMENT.md",
-      "sha256": "61c2ebb5d46b14e8f6020220e06c1c94e1c397e187e10d5537c5ee023886eaf4"
+      "sha256": "9d6dac372b661878ff0bf7d6f972b3cac53395b2cb902dded9f6c08b74848d70"
     },
     {
       "bytes": 1519,
@@ -52,19 +52,19 @@
       "sha256": "070f6f3068158d19fc688f9e5217b1b2d1cfce0603170cfeaeacc0decf8d097f"
     },
     {
-      "bytes": 6403,
+      "bytes": 6803,
       "path": "README.md",
-      "sha256": "48d1a7d11a0251835bd6f57a232707bc35e449ecd7b9ca9eb08e4e734e363ba6"
+      "sha256": "0640198176833c931b7f65c6bed17f17a3580ce1c0bc3af873eccd359f61c9f6"
     },
     {
-      "bytes": 1773,
+      "bytes": 3207,
       "path": "RESULTS.md",
-      "sha256": "1f2e4a270fd5cf349eeb8a9fdc02b58a9cf50ba62a7e02fbd28bd9ad905950ca"
+      "sha256": "36243ca09ceb4916a6dbc108fe27606a36675c6fb8a4547751cd4e9de852e7b3"
     },
     {
-      "bytes": 1770,
+      "bytes": 5498,
       "path": "docs/FIGURE_DESCRIPTIONS.md",
-      "sha256": "300be1b99260f02490504a4cc3a401ef914f5e0b6beb9a6dc55817ff01fe9b01"
+      "sha256": "ad7e57d963d30cbc3a8e99666b63133d42037e940ad2fd99011ad29da95809f8"
     },
     {
       "bytes": 8850,
@@ -97,14 +97,14 @@
       "sha256": "a165f7daff93c2c6d2c58e29b2b3ff4bf203289746781efafc3c6bc756f7774e"
     },
     {
-      "bytes": 26503,
+      "bytes": 35481,
       "path": "figures/Fig3_pole_geometry.pdf",
-      "sha256": "56146bf2522f0b24c5abbe2726d9630545bffc5837d0bd72519ff2207af88c96"
+      "sha256": "389ccd1974440625d7903bd9d176b033ccee87d6325f605a63578958aee741fc"
     },
     {
-      "bytes": 147764,
+      "bytes": 175907,
       "path": "figures/Fig3_pole_geometry.png",
-      "sha256": "600783952b3d6fa95fd31426505f9d43ca1a8dc3a782d8635cba9704f36381d1"
+      "sha256": "45fce4e70554a5df8f199e471086b611ca76a3201a6ceb3b3d0436dc84eaed9e"
     },
     {
       "bytes": 22572,
@@ -157,9 +157,9 @@
       "sha256": "6f58197b2de330d729c6f3919f87a7f9eb833c061d2bf38a818c44d4a5cf5a5c"
     },
     {
-      "bytes": 14977,
+      "bytes": 16867,
       "path": "replication/render_assets.py",
-      "sha256": "d92b658afcc0bc84fed6c3e71b4538cd1c136559d977388fe3228a26141dba92"
+      "sha256": "ad743934679084897ab53a7e50d13235f19cf693552698de90031b0c008b2c33"
     },
     {
       "bytes": 55389,
@@ -177,9 +177,9 @@
       "sha256": "637dd0aaaf46aeeee142cb50fe9a44787b897e91394838615edb82b949516d3b"
     },
     {
-      "bytes": 20991,
+      "bytes": 22161,
       "path": "replication/verify_reproduction.py",
-      "sha256": "5f98145d814fc8ac6d92635dba9d69a47bcb632cb290fb2628ebd155e4678b3b"
+      "sha256": "9559139c54afd098d41b5a19ef64036033d49b37aa3ecdf6393f1708caf4f249"
     },
     {
       "bytes": 59,

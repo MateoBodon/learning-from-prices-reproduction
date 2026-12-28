@@ -145,6 +145,20 @@ def check_science() -> dict:
         raise SystemExit("source-sweep count mismatch")
     if len(stability.get("cells", [])) != 8100 or len(source.get("cells", [])) != 100:
         raise SystemExit("stability-grid cell count mismatch")
+    # With h = m / 100, instability is equivalent to m(50-m) > 20000 b c.
+    # On the grid, 20000 b c = 512 * 2**(i+j). The sweep gives 240.
+    for cells, grid in ((stability["cells"], True), (source["cells"], False)):
+        for cell in cells:
+            m = cell["phi_index"]
+            bound = 2 ** (9 + cell["i"] + cell["j"]) if grid else 240
+            score = m * (50 - m)
+            if score == bound:
+                raise SystemExit("unexpected stability boundary")
+            expected = "UNSTABLE" if score > bound else "STABLE"
+            if cell["asymptotic"] != expected:
+                raise SystemExit(
+                    "integer stability test disagrees with the classification"
+                )
     for cell in stability["cells"] + source["cells"]:
         if set(cell.get("errors", {})) != {"1", "2", "3", "10", "99", "100"}:
             raise SystemExit("stability-grid horizon set mismatch")
@@ -231,6 +245,8 @@ def check_science() -> dict:
         != "article_updater_H_fixed_price_sup_norm"
     ):
         raise SystemExit("price-gap normalization mismatch")
+    if price_gap["fixed_point"]["relative_sup"]["rational"] != "250000/6253311":
+        raise SystemExit("price-gap exact fixed-point value mismatch")
     exact_first = price_gap["finite_paths"]["1"]["exact_rational_metrics"][
         "relative_sup"
     ]["rational"]
@@ -338,10 +354,17 @@ def check_tables() -> None:
                 raise SystemExit(f"table {number} CSV/TeX mismatch: {cell}")
         if number == 1 and rows[1:] != custody.get("table_rows"):
             raise SystemExit("table 1 differs from recorded source-check rows")
-    table2 = (ROOT / "tables/table2_private_identities.csv").read_text(encoding="utf-8")
-    for exact in ("125000/3544233", "125000/751233", "168773/35773", "603/103"):
-        if exact not in table2:
-            raise SystemExit(f"table 2 exact value missing: {exact}")
+        if number == 2:
+            expected = {
+                "Fixed gap (fixed-$H$ norm)": "$125000/3544233$",
+                "First-update gap (time-1 $H$ norm)": "$125000/751233$",
+                "Normalized amplification": "$168773/35773$",
+                "Raw coefficient-gap amplification": "$603/103$",
+            }
+            values = {label: exact for label, exact, _ in rows[1:]}
+            for label, exact in expected.items():
+                if values.get(label) != exact:
+                    raise SystemExit(f"table 2 mismatch for {label}")
 
 
 def check_figures() -> None:

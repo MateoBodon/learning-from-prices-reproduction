@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import json
 import sys
+from fractions import Fraction as F
 from pathlib import Path
 
 import matplotlib as mpl
@@ -143,65 +144,92 @@ def figure2():
 
 
 def figure3():
-    t = 152 / 125
+    t = F(152, 125)
     fig, axs = plt.subplots(
-        1, 2, figsize=(7.2, 3.5), gridspec_kw={"width_ratios": [1.15, 1]}
+        1, 2, figsize=(7.8, 3.65), gridspec_kw={"width_ratios": [1.1, 1]}
     )
     ax = axs[0]
-    xs = np.linspace(-5.4, 2.3, 600)
-    ys = -xs / t
-    ys[np.abs(xs + t) < 0.045] = np.nan
-    ax.plot(xs, ys, color=BLUE, lw=2, label=r"$w'=-w/t$")
-    ax.axvline(-t, color=RED, ls="--", label=r"pole $w=-t$")
-    ax.axvline(1, color=GRAY, ls=":", label=r"chart infinity $w=1$")
-    ax.scatter([-t], [1], s=42, facecolors="white", edgecolors=RED, lw=1.3, zorder=4)
-    ax.annotate(
-        "pole",
-        (-t, 1),
-        xytext=(4, 5),
-        textcoords="offset points",
-        fontsize=7,
-        color=RED,
-    )
-    for m in range(2, 6):
-        x = (-t) ** m
-        ax.scatter([x], [-x / t], s=28, color=GOLD, zorder=3)
-        ax.annotate(
-            f"preimage {m - 1}",
-            (x, -x / t),
-            xytext=(3, 4),
-            textcoords="offset points",
-            fontsize=7,
-        )
-    ax.axhline(0, color="#cbd5e1", lw=0.8)
-    ax.axvline(0, color="#cbd5e1", lw=0.8)
-    ax.set_xlim(-5.4, 2.3)
-    ax.set_ylim(-2.1, 4.6)
-    ax.set_xlabel(r"current coordinate $w$")
-    ax.set_ylabel(r"next coordinate $w'$")
-    ax.legend(frameon=False, loc="upper left")
-    ax = axs[1]
-    n = np.arange(0, 21)
-    w0 = -250 / 581
-    for tt, col, style, marker, lab in [
-        (1.216, BLUE, "-", "o", "t>1: contraction"),
-        (1.0, GOLD, "--", "s", "t=1: two-cycle"),
-        (0.82, RED, "-.", "^", "t<1: expansion"),
+    ax.set_title(r"$w'=-w/t,\quad t=1.216$", loc="left", fontsize=10.5)
+    xs = np.array([-5.4, 2.65])
+    ax.plot(xs, -xs / float(t), color=BLUE, lw=1.9)
+    ax.axhline(0, color="#cbd5e1", lw=0.8, zorder=0)
+    ax.axvline(0, color="#cbd5e1", lw=0.8, zorder=0)
+
+    # At -t the next y is undefined. At 1 the current y is not finite.
+    for x, label, color, style in [
+        (-t, "Pole\n" + r"$w=-t$", RED, "--"),
+        (1, "No finite " + r"$y$" + "\n" + r"$w=1$", "#475569", ":"),
     ]:
+        ax.axvline(float(x), ymax=0.78, color=color, ls=style, lw=1.3)
+        ax.text(
+            float(x), 3.32, label, ha="center", va="bottom", color=color, fontsize=8
+        )
+        ax.scatter(
+            [float(x)],
+            [float(-x / t)],
+            s=52,
+            facecolors="white",
+            edgecolors=color,
+            lw=1.5,
+            zorder=4,
+        )
+
+    for j in range(1, 5):
+        x = (-t) ** (j + 1)
+        point = float(x), float(-x / t)
+        ax.scatter(*point, s=175, color=GOLD, lw=0, zorder=4)
+        ax.text(
+            *point,
+            str(j),
+            ha="center",
+            va="center",
+            color="white",
+            fontweight="bold",
+            fontsize=8,
+            zorder=5,
+        )
+    ax.text(
+        -5.1,
+        -1.75,
+        "Each number counts the\nupdates to the pole.",
+        color="#92400e",
+        fontsize=8,
+    )
+    ax.set_xlim(*xs)
+    ax.set_ylim(-2.35, 4.6)
+    ax.set_xlabel(r"Current coordinate $w$")
+    ax.set_ylabel(r"Next coordinate $w'$")
+
+    ax = axs[1]
+    start = F(-250, 581)
+    ax.set_title(r"Starting value  $w_0=-250/581$", loc="left", fontsize=10.5)
+    steps = range(21)
+    for factor, col, style, marker in [
+        (F(41, 50), RED, "-.", "^"),
+        (F(1), GOLD, "--", "s"),
+        (t, BLUE, "-", "o"),
+    ]:
+        path = [start * (-1 / factor) ** k for k in steps]
+        if any(w in (1, -factor) for w in path):
+            raise ValueError("The scalar path reaches an excluded point.")
         ax.plot(
-            n,
-            np.abs(w0 * (-1 / tt) ** n),
+            steps,
+            [float(abs(w)) for w in path],
             marker=marker,
-            ms=2.8,
+            ms=3,
             lw=1.5,
             ls=style,
             color=col,
-            label=lab,
         )
     ax.set_yscale("log")
-    ax.set_xlabel("reduced updates")
-    ax.set_ylabel(r"$|w_K|$")
-    ax.legend(frameon=False)
+    ax.set_xlabel(r"Update $K$")
+    ax.set_ylabel(r"Magnitude $|w_K|$")
+    for x, y, name, color in [
+        (1, 7, r"$t=0.82$   Expansion", RED),
+        (10, 0.70, r"$t=1$   Two-cycle", "#92400e"),
+        (1, 0.026, r"$t=1.216$   Contraction", BLUE),
+    ]:
+        ax.text(x, y, name, fontsize=8.5, color=color, va="center")
     save(fig, "Fig3_pole_geometry")
 
 
@@ -262,6 +290,20 @@ def write_table(name, header, rows, align=None):
     (TAB / f"{name}.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def original_price_gap(article, deposited):
+    """Return the raw and relative gaps on the paper's 161-point grid.
+
+    Both prices use unit prior mean, mean supply and realized supply.
+    Use the article price from this horizon, including at the first update.
+    The separate 101-point grid in run_analysis uses a fixed denominator.
+    """
+    if article[:2] + article[3:] != deposited[:2] + deposited[3:]:
+        raise ValueError("Only the mean-supply loadings should differ.")
+    raw = abs(article[2] - deposited[2])
+    scale = max(abs(ra.price(article, F(i, 100))) for i in range(20, 181))
+    return raw, raw / scale
+
+
 def tables():
     custody = json.load(open(ROOT / "provenance/recorded_source_checks.json"))
     write_table(
@@ -274,10 +316,15 @@ def tables():
     article_root = ra.private_root(True)
     deposited_root = ra.private_root(False)
     mean_supply_residual = article_root[2] - deposited_root[2]
-    fixed_gap = ra.F(125000, 3544233)
-    first_gap = ra.F(125000, 751233)
+    start = ra.private_ce_start()
+    h_status, article_first = ra.private_map(start, True)
+    d_status, deposited_first = ra.private_map(start, False)
+    if h_status != "DEFINED" or d_status != "DEFINED":
+        raise ValueError("The first private update is undefined.")
+    fixed_raw, fixed_gap = original_price_gap(article_root, deposited_root)
+    first_raw, first_gap = original_price_gap(article_first, deposited_first)
     normalized_amplification = first_gap / fixed_gap
-    raw_amplification = ra.F(15000, 59843) / ra.F(5000, 116781)
+    raw_amplification = first_raw / fixed_raw
     root_text = "$(" + ",".join(str(value) for value in article_root) + ")$"
     write_table(
         "table2_private_identities",
