@@ -2,58 +2,68 @@
 
 [Results](RESULTS.md) · [Derivation and corrections](docs/PARTIAL_ORBIT.md) · [Rebuild](#rebuild) · [Provenance](PROVENANCE.md)
 
-**If the first thousand updates stay close to a fixed point, has the
-model converged?**
+**When do the weights in a price rule get close to a fixed point
+and stay close through update 1,000?** The original calculation paired
+weights from different steps. Fixing it changed **13,125 of 32,400**
+answers on the grid.
+The same **1,833 of 8,100** settings remained locally unstable.
 
-Consider a price rule that puts weight on a signal and on the expected
-supply of an asset. Each round of learning changes those weights. In the
-example below, the normalized coefficient error alternates between
-4.16% and 4.00% forever. Both values clear a 5% test from the first
-update. The rule never settles on one set of weights.
-
-![A two-cycle alternates between 4.16% and 4.00% coefficient error. Update 1,000 meets a 4% limit and 1,001 misses it.](docs/finite-window.svg)
-
-Tighten the limit to **4%**. Now the only starting point that passes
-through update 1,000 is update 1,000 itself. Extend the window by one
-step and even that answer disappears. The [exact two-cycle](docs/PARTIAL_ORBIT.md#when-a-cycle-stays-in-the-band)
-is a constructed test outside the published grid.
+The model comes from Francesca Bastianello and Paul Fontanier’s
+*Expectations and Learning from Prices*. The price rule assigns weights
+to a signal and to the expected supply of an asset.
 
 ## What changed in the reproduction?
 
-At the benchmark, the calculation starts with a provisional signal
-weight of `4/9`. The first call returns `68/103`. The original shortcut
-combined that provisional signal weight with a supply weight from the
-next step. Recomputing both at the same step changed many answers about
-**when** the path stays close. The long-run stability count held up.
+Starting from zero, the benchmark calculation uses a provisional
+signal weight of `4/9`. The first update returns `68/103` for the
+signal and `16/103` for mean supply. The old formula paired `4/9`
+with `16/103`. Both weights must come from the same update.
 
-| Test | Result after aligning the first update |
+Each setting has four limits on relative coefficient error, **5%,
+1%, 0.1% and 0.01%**. For each limit, find the first listed update
+from which every update through **1,000** meets the limit. If the
+last update misses, no start qualifies. A single setting can account
+for as many as four changed answers.
+
+| Comparison | Count |
 | --- | ---: |
-| Persistent-band decisions changed on the grid | 13,125 of 32,400 |
-| Decisions changed on the separate sweep | 120 of 400 |
-| Unstable grid settings | 1,833 of 8,100, unchanged |
-| Disagreements with an independent forward calculation | 0 of 32,800 |
+| Grid settings with a change | 5,823 of 8,100 |
+| Changed answers on the separate sweep | 120 of 400 |
+| Disagreements with the forward calculation | 0 of 32,800 |
 
-A decision asks for the first **listed** starting point after which
-every update through 1,000 meets a given error limit. Each parameter
-setting produces four decisions, one per limit. The forward check visits
-all 8,200,000 updates across the grid and sweep, including the steps
-between listed starting points.
+An independent forward calculation checks all 8,200,000 updates
+across the grid and sweep, including the steps between listed starts.
+[Explore the grid](https://mateobodon.com/work/learning-from-prices)
+to see which settings changed.
 
 - [v1.0.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/v1.0.2)
   preserves the earlier release.
 - [1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/9cc1f676775f146569219a4ef8f382282cefc03a)
-  corrected the first update. The counts above compare these two versions.
+  corrected the first update. The change counts compare these two versions.
 - **1.0.3-dev.3**, the development build here, also tests cycles and
   expanding paths over a finite window. That change leaves every grid
   and sweep entry intact. [Check the two tables](docs/PARTIAL_ORBIT.md#verification)
   or [trace an update by hand](docs/PARTIAL_ORBIT.md#a-two-line-diagnostic).
 
+## Can a cycle pass the test?
+
+This [exact two-cycle](docs/PARTIAL_ORBIT.md#when-a-cycle-stays-in-the-band)
+is a mathematical counterexample **outside the published grid**.
+The coefficient error alternates between 4.16% and 4.00% forever.
+The weights never settle, yet every update meets a 5% limit.
+
+![A two-cycle alternates between 4.16% and 4.00% coefficient error. Update 1,000 meets a 4% limit and 1,001 misses it.](docs/finite-window.svg)
+
+At **4%**, only update 1,000 starts an unbroken run to the end of
+that window. Extend the window through 1,001 and no start qualifies.
+
 ## Scope
 
 This software accompanies Mateo Bodon’s manuscript *When Finite Learning
 Looks Reliable: Equilibrium Consistency and Iteration Dynamics in Learning
-from Prices*. These corrections apply to the software. They leave the
-manuscript, external archives and cited article untouched.
+from Prices*. The earlier counts in the manuscript predate this
+correction. The manuscript, external archives and cited article remain
+unchanged.
 
 The [results](RESULTS.md) separate the equilibrium in the article from
 the fixed point of a deposited routine. They also show where the 1,833
@@ -105,12 +115,12 @@ for each file it covers.
 
 ## Use of generative AI tools
 
-OpenAI Codex implemented both corrections and their checks. Mateo Bodon
+Mateo Bodon
 [personally reviewed and approved every result in 1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/9cc1f676775f146569219a4ef8f382282cefc03a/README.md#use-of-generative-ai-tools).
-The later two-cycle example, figure, finite-window code, tests and
-explanation in this build are Codex work.
+Codex implemented and tested the corrections and prepared the later
+two-cycle example, figure, finite-window code and guide.
 
-The following disclosure concerns the previously released v1.0.2 materials.
+**Original release (v1.0.2).**
 
 Generative-AI tools served as supplementary research and technical aids during
 literature review, for assistance with programming syntax and package use
