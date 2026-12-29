@@ -27,9 +27,9 @@
       "sha256": "e981bddf720fa36d2b601834028ea81d6c337df0f600a5d1e6d69e2d49929446"
     },
     {
-      "bytes": 1728,
+      "bytes": 2427,
       "path": "ENVIRONMENT.md",
-      "sha256": "9d6dac372b661878ff0bf7d6f972b3cac53395b2cb902dded9f6c08b74848d70"
+      "sha256": "6ec9d3f99ff0409855f2ba05c5f1d926135b5382a226b4d9952caf217fbb2c01"
     },
     {
       "bytes": 1519,
@@ -47,74 +47,74 @@
       "sha256": "109c18533e4e81fbafeb5d9ce2f61c0075f1e70ada0ccbe5cb720bc0b03dea58"
     },
     {
-      "bytes": 1772,
+      "bytes": 3095,
       "path": "PROVENANCE.md",
-      "sha256": "070f6f3068158d19fc688f9e5217b1b2d1cfce0603170cfeaeacc0decf8d097f"
+      "sha256": "851c4da41b15a07b5afbf537967895ed21352a00958549f71af830f52145c506"
     },
     {
-      "bytes": 6803,
+      "bytes": 6060,
       "path": "README.md",
-      "sha256": "0640198176833c931b7f65c6bed17f17a3580ce1c0bc3af873eccd359f61c9f6"
+      "sha256": "9f75fba563d7177972ea95e5f5442be490f6f763f3c60a1a9ede728769971b01"
     },
     {
-      "bytes": 3207,
+      "bytes": 5180,
       "path": "RESULTS.md",
-      "sha256": "36243ca09ceb4916a6dbc108fe27606a36675c6fb8a4547751cd4e9de852e7b3"
+      "sha256": "4b26f62c12c4f001b5907862aa1c615541fc9638f0b141db2299abe29a0145a0"
     },
     {
-      "bytes": 5498,
+      "bytes": 6442,
       "path": "docs/FIGURE_DESCRIPTIONS.md",
-      "sha256": "ad7e57d963d30cbc3a8e99666b63133d42037e940ad2fd99011ad29da95809f8"
+      "sha256": "3b0df1ffbaa5213437afa30f048534f3a909124c2287b06671da8c3bbf6a5ceb"
     },
     {
-      "bytes": 8850,
+      "bytes": 9841,
       "path": "docs/PARTIAL_ORBIT.md",
-      "sha256": "054d3aade49d2fbbc696e205c0acb9430c3325192ac7ab058b9251880ef850c8"
+      "sha256": "04ba3f5108b92f496530cff9cb7755dbfa20dd7af8a4747e0b475adbf98d807b"
     },
     {
-      "bytes": 2470,
+      "bytes": 2551,
       "path": "docs/finite-window.svg",
-      "sha256": "5174b3d4b1bea4fc556dc256ef36455ac0fb683baecb704d9bd21d3ba2845c3d"
+      "sha256": "a9d63c748f3962bb6640d22b0d346d4a83ab79ece0ea51eeb8b1de9b00629550"
     },
     {
-      "bytes": 24360,
+      "bytes": 23169,
       "path": "figures/Fig1_stability_regions.pdf",
-      "sha256": "a50bc5ed3cfa4464782e75727b55f169f34f4185334e6b0b5042edf72d5a3d16"
+      "sha256": "09ab1a388b599faead3853888ca83626a01bfe45611e092744305c00761fa270"
     },
     {
-      "bytes": 111490,
+      "bytes": 132543,
       "path": "figures/Fig1_stability_regions.png",
-      "sha256": "18c0a457ea77e19f203b1766e31e8a0895f50a9a99c7f50f64b96c2e4168b642"
+      "sha256": "63d21d281db514cc119a0c396daeb12578b860926a0614f83949516037278284"
     },
     {
-      "bytes": 27616,
+      "bytes": 27416,
       "path": "figures/Fig2_finite_iteration_error.pdf",
-      "sha256": "86bbff5230143e0513f5df7534d962c73156fd6d5be10f78481ee01eb9caa642"
+      "sha256": "54be64a035779984cb45e949565d9e007347850981313de827587c6248994202"
     },
     {
-      "bytes": 203382,
+      "bytes": 213307,
       "path": "figures/Fig2_finite_iteration_error.png",
-      "sha256": "a165f7daff93c2c6d2c58e29b2b3ff4bf203289746781efafc3c6bc756f7774e"
+      "sha256": "7637bffbcd34ebfaf5e33389fcc211042aec05cfdcba781305ce328e1456fb3b"
     },
     {
-      "bytes": 35481,
+      "bytes": 35360,
       "path": "figures/Fig3_pole_geometry.pdf",
-      "sha256": "389ccd1974440625d7903bd9d176b033ccee87d6325f605a63578958aee741fc"
+      "sha256": "3d0f8a4be802a4aae1b096198b2850bf79990fcfa3e8e4333d27f97c6ddfcff2"
     },
     {
-      "bytes": 175907,
+      "bytes": 225314,
       "path": "figures/Fig3_pole_geometry.png",
-      "sha256": "45fce4e70554a5df8f199e471086b611ca76a3201a6ceb3b3d0436dc84eaed9e"
+      "sha256": "d7f857fab33048e7b9e6706b7ac7aab5996486540ba2cbcedb43305cf3e39a90"
     },
     {
-      "bytes": 22572,
+      "bytes": 22142,
       "path": "figures/Fig4_private_map_paths.pdf",
-      "sha256": "5e10ad22c9837c003d9db89366f30eb4e7ebbd7fcd4a3be1e172f229af7f6908"
+      "sha256": "c027986601424b93f5b0ece1acdc3f961601e2d959fbf4b75aa3ef9ee38a159a"
     },
     {
-      "bytes": 184010,
+      "bytes": 202449,
       "path": "figures/Fig4_private_map_paths.png",
-      "sha256": "f778e17e59ad53a128bcc42d6dd8d1250c3b3a1784c37b4d9c9f6ea8c12b0aaa"
+      "sha256": "3304745268b7ce7f25977426234b2834570c4e0b08d13d279d1a21103ed87447"
     },
     {
       "bytes": 1343,
@@ -152,14 +152,14 @@
       "sha256": "7a435ea73596c5b6ef6450f44ab70ea277e67a73b7a84748daf01d08f6b50095"
     },
     {
-      "bytes": 2935,
+      "bytes": 3016,
       "path": "replication/plot_cycle.py",
-      "sha256": "6f58197b2de330d729c6f3919f87a7f9eb833c061d2bf38a818c44d4a5cf5a5c"
+      "sha256": "f3b4f1b98caadd22450caeb8eb031a1c12542d2e7b711cefcba8ffa52c1f1fe4"
     },
     {
-      "bytes": 16867,
+      "bytes": 17663,
       "path": "replication/render_assets.py",
-      "sha256": "ad743934679084897ab53a7e50d13235f19cf693552698de90031b0c008b2c33"
+      "sha256": "15d6e06c385468142cb2c787311b84d8dbaa782595ad922269c1590f2f972aec"
     },
     {
       "bytes": 55389,

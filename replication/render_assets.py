@@ -29,9 +29,9 @@ TAB.mkdir(exist_ok=True)
 mpl.rcParams.update(
     {
         "font.family": "DejaVu Sans",
-        "font.size": 10,
-        "axes.labelsize": 10,
-        "legend.fontsize": 9,
+        "font.size": 12,
+        "axes.labelsize": 12,
+        "legend.fontsize": 11,
         "figure.dpi": 160,
         "savefig.dpi": 300,
         "axes.spines.top": False,
@@ -45,14 +45,14 @@ GOLD = "#b45309"
 GREEN = "#047857"
 GRAY = "#64748b"
 FIGURE_TITLES = {
-    "Fig1_stability_regions": "Stability regions",
-    "Fig2_finite_iteration_error": "Finite-iteration error",
+    "Fig1_stability_regions": "Local instability by signal and noise variance",
+    "Fig2_finite_iteration_error": "Relative coefficient error at six updates",
     "Fig3_pole_geometry": "Pole geometry",
-    "Fig4_private_map_paths": "Private-map paths",
+    "Fig4_private_map_paths": "Private information and the weight on expected supply",
 }
 
 
-def save(fig, name):
+def save(fig, name, *, png_level=6):
     fig.tight_layout()
     fig.savefig(
         FIG / f"{name}.pdf",
@@ -62,7 +62,11 @@ def save(fig, name):
             "Subject": "Figure generated for the learning-from-prices analysis",
         },
     )
-    fig.savefig(FIG / f"{name}.png", bbox_inches="tight")
+    fig.savefig(
+        FIG / f"{name}.png",
+        bbox_inches="tight",
+        pil_kwargs={"compress_level": png_level},
+    )
     plt.close(fig)
 
 
@@ -73,8 +77,8 @@ def figure1():
     for r in d["cells"]:
         if r["asymptotic"] == "UNSTABLE":
             z[r["j"] + 4, r["i"] + 4] += 1
-    fig, ax = plt.subplots(figsize=(5.8, 4.3))
-    im = ax.imshow(z, origin="lower", cmap="RdYlBu_r", vmin=0, vmax=100)
+    fig, ax = plt.subplots(figsize=(5.4, 5.2))
+    im = ax.imshow(z, origin="lower", cmap="Blues", vmin=0, vmax=50)
     for y in range(9):
         for x in range(9):
             red, green, blue, _ = im.cmap(im.norm(z[y, x]))
@@ -85,15 +89,14 @@ def figure1():
                 str(z[y, x]),
                 ha="center",
                 va="center",
-                fontsize=8,
-                color="white" if luminance < 0.45 else "#111827",
+                fontsize=12,
+                color="white" if luminance < 0.49 else "#101b30",
             )
     ax.set_xticks(range(9), range(-4, 5))
     ax.set_yticks(range(9), range(-4, 5))
-    ax.set_xlabel(r"signal-variance exponent $i$")
-    ax.set_ylabel(r"noise-variance exponent $j$")
-    cb = fig.colorbar(im, ax=ax, pad=0.02)
-    cb.set_label("count out of 100")
+    ax.set_xlabel(r"Signal variance exponent $i$")
+    ax.set_ylabel(r"Noise variance exponent $j$")
+    ax.set_title("Unstable settings out of 100", fontsize=13, pad=11)
     save(fig, "Fig1_stability_regions")
 
 
@@ -105,7 +108,7 @@ def figure2():
     colors = [RED, "#7c3aed", GOLD, GREEN, BLUE, GRAY]
     styles = ["-", "--", "-.", ":", (0, (5, 1)), (0, (3, 1, 1, 1))]
     markers = ["o", "s", "^", "D", "v", "P"]
-    fig, ax = plt.subplots(figsize=(6.8, 4.1))
+    fig, ax = plt.subplots(figsize=(5.95, 5.25))
     for k, col, style, marker in zip(ks, colors, styles, markers):
         vals = [
             10 ** row["errors"][str(k)]["log10_absolute"]
@@ -116,7 +119,7 @@ def figure2():
         ax.plot(
             phis,
             np.maximum(vals, 1e-18),
-            label=f"K={k}",
+            label=f"K = {k}",
             color=col,
             ls=style,
             lw=1.55,
@@ -128,28 +131,30 @@ def figure2():
     ax.text(
         0.25,
         5e2,
-        "asymptotically unstable",
+        "Unstable",
         color=RED,
-        fontsize=8,
+        fontsize=11,
         ha="center",
     )
     ax.axvline(0.60, color=GREEN, ls="--", lw=1.2)
-    ax.text(0.61, 4e-1, r"displayed $h=0.60$", color=GREEN, fontsize=8)
+    ax.text(0.62, 5e2, r"Benchmark $h=0.60$", color=GREEN, fontsize=11)
     ax.set_yscale("log")
     ax.set_ylim(1e-18, 1e4)
-    ax.set_xlabel(r"partial-revelation weight $h$")
-    ax.set_ylabel(r"relative coefficient error (floor $10^{-18}$)")
-    ax.legend(ncol=3, frameon=False, loc="lower center", bbox_to_anchor=(0.31, 0.015))
+    ax.set_xlabel(r"Share of informed traders $h$")
+    ax.set_ylabel(r"Relative coefficient error (floor $10^{-18}$)")
+    ax.set_axisbelow(True)
+    ax.yaxis.grid(True, linewidth=0.5, color="#dfe5ed")
+    ax.legend(ncol=3, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.01))
     save(fig, "Fig2_finite_iteration_error")
 
 
 def figure3():
     t = F(152, 125)
     fig, axs = plt.subplots(
-        1, 2, figsize=(7.8, 3.65), gridspec_kw={"width_ratios": [1.1, 1]}
+        2, 1, figsize=(5.6, 7.7), gridspec_kw={"height_ratios": [1.2, 1]}
     )
     ax = axs[0]
-    ax.set_title(r"$w'=-w/t,\quad t=1.216$", loc="left", fontsize=10.5)
+    ax.set_title(r"$w'=-w/t,\quad t=1.216$", loc="left", fontsize=12)
     xs = np.array([-5.4, 2.65])
     ax.plot(xs, -xs / float(t), color=BLUE, lw=1.9)
     ax.axhline(0, color="#cbd5e1", lw=0.8, zorder=0)
@@ -162,7 +167,7 @@ def figure3():
     ]:
         ax.axvline(float(x), ymax=0.78, color=color, ls=style, lw=1.3)
         ax.text(
-            float(x), 3.32, label, ha="center", va="bottom", color=color, fontsize=8
+            float(x), 3.32, label, ha="center", va="bottom", color=color, fontsize=11
         )
         ax.scatter(
             [float(x)],
@@ -177,7 +182,7 @@ def figure3():
     for j in range(1, 5):
         x = (-t) ** (j + 1)
         point = float(x), float(-x / t)
-        ax.scatter(*point, s=175, color=GOLD, lw=0, zorder=4)
+        ax.scatter(*point, s=250, color=GOLD, lw=0, zorder=4)
         ax.text(
             *point,
             str(j),
@@ -185,15 +190,15 @@ def figure3():
             va="center",
             color="white",
             fontweight="bold",
-            fontsize=8,
+            fontsize=11,
             zorder=5,
         )
     ax.text(
         -5.1,
         -1.75,
-        "Each number counts the\nupdates to the pole.",
+        "Numbers count\nupdates to the pole.",
         color="#92400e",
-        fontsize=8,
+        fontsize=11,
     )
     ax.set_xlim(*xs)
     ax.set_ylim(-2.35, 4.6)
@@ -202,7 +207,7 @@ def figure3():
 
     ax = axs[1]
     start = F(-250, 581)
-    ax.set_title(r"Starting value  $w_0=-250/581$", loc="left", fontsize=10.5)
+    ax.set_title(r"Starting value  $w_0=-250/581$", loc="left", fontsize=12)
     steps = range(21)
     for factor, col, style, marker in [
         (F(41, 50), RED, "-.", "^"),
@@ -223,14 +228,16 @@ def figure3():
         )
     ax.set_yscale("log")
     ax.set_xlabel(r"Update $K$")
+    ax.set_xticks([0, 5, 10, 15, 20])
     ax.set_ylabel(r"Magnitude $|w_K|$")
     for x, y, name, color in [
         (1, 7, r"$t=0.82$   Expansion", RED),
-        (10, 0.70, r"$t=1$   Two-cycle", "#92400e"),
+        (10, 0.74, r"$t=1$   Two-cycle", "#92400e"),
         (1, 0.026, r"$t=1.216$   Contraction", BLUE),
     ]:
-        ax.text(x, y, name, fontsize=8.5, color=color, va="center")
-    save(fig, "Fig3_pole_geometry")
+        ax.text(x, y, name, fontsize=11, color=color, va="center")
+    # Pin the lossless encoding. Default compression gave a text match in IDAT.
+    save(fig, "Fig3_pole_geometry", png_level=9)
 
 
 def figure4():
@@ -240,20 +247,19 @@ def figure4():
     pp = [start] + pp
     lp = [start] + lp
     k = np.arange(21)
-    fig, axs = plt.subplots(1, 2, figsize=(8.0, 3.6))
-    axs[0].plot(k, [v[2] for v in pp], color=BLUE, lw=1.8, label="article/updater-H")
-    axs[0].plot(k, [v[2] for v in lp], color=RED, lw=1.8, ls="--", label="deposited-D")
+    fig, axs = plt.subplots(2, 1, figsize=(6.0, 6.9), height_ratios=[1.34, 1])
+    axs[0].plot(k, [v[2] for v in pp], color=BLUE, lw=1.8, label="Article rule (H)")
+    axs[0].plot(k, [v[2] for v in lp], color=RED, lw=1.8, ls="--", label="Alternative rule (D)")
     axs[0].axhline(float(ra.private_root(True)[2]), color=BLUE, alpha=0.35)
     axs[0].axhline(float(ra.private_root(False)[2]), color=RED, alpha=0.35)
-    axs[0].set_xlabel("map applications K")
-    axs[0].set_ylabel(r"mean-supply loading $q_K$")
-    axs[0].legend(frameon=False)
+    axs[0].set_xticks([0, 5, 10, 15, 20])
+    axs[0].set_yticks([0, 0.1, 0.2, 0.3, 0.4])
+    axs[0].set_xlabel(r"Update $K$")
+    axs[0].set_ylabel(r"Weight on expected supply $q_K$")
+    axs[0].legend(frameon=False, loc="upper right")
     xs = np.linspace(0.5, 1.5, 101)
-    for idx, col, style, lab in [
-        (1, GOLD, "-", "K=1"),
-        (10, GREEN, "--", "K=10"),
-        (20, GRAY, "-.", "K=20"),
-    ]:
+    gaps = []
+    for idx in (1, 10, 20):
         gap = [
             abs(
                 (lp[idx][0] + lp[idx][1] * x + lp[idx][2] + lp[idx][3])
@@ -261,17 +267,22 @@ def figure4():
             )
             for x in xs
         ]
-        axs[1].plot(xs, gap, color=col, ls=style, lw=1.7, label=lab)
-    axs[1].axhline(
-        float(ra.F(5000, 116781)),
-        color=RED,
-        ls=":",
-        lw=1.4,
-        label="fixed-point coefficient gap",
+        # The two slopes agree. All 101 realizations have the same gap.
+        if max(gap) - min(gap) > 1e-12:
+            raise ValueError("The two price functions no longer have parallel slopes.")
+        gaps.append(max(gap))
+    gaps.append(float(ra.F(5000, 116781)))
+    labels = ["Update 1", "Update 10", "Update 20", "Fixed points"]
+    bars = axs[1].barh(
+        labels, gaps, height=0.57, color=[GREEN, GREEN, GREEN, "#37415d"]
     )
-    axs[1].set_xlabel("realization x")
-    axs[1].set_ylabel("absolute price-function gap")
-    axs[1].legend(frameon=False)
+    axs[1].invert_yaxis()
+    axs[1].set_xlim(0, 0.34)
+    axs[1].set_xticks([0, 0.10, 0.20, 0.30])
+    axs[1].set_axisbelow(True)
+    axs[1].xaxis.grid(True, linewidth=0.6, color="#dfe5ed")
+    axs[1].bar_label(bars, fmt="%.4f", padding=4, color="#101b30")
+    axs[1].set_xlabel("Absolute price difference")
     save(fig, "Fig4_private_map_paths")
 
 

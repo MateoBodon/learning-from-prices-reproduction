@@ -29,18 +29,18 @@ def render():
     xs = (116, 170, 224, 278, 370, 425, 480, 535, 609)
     ys = [206 - int((errors[(k - 1) % 2] - F(1, 25)) * 75000) for k in steps]
     svg = ['''<svg xmlns="http://www.w3.org/2000/svg" width="658" height="276" viewBox="0 0 658 276" role="img" aria-labelledby="t d">
-<title id="t">A two-cycle passes at 1,000 and misses at 1,001</title>
-<desc id="d">Relative coefficient error alternates between 4.16 percent on odd updates and exactly 4 percent on even updates. Updates 5 through 996 are omitted. The test ends at update 1,000.</desc>
+<title id="t">A two-cycle meets a 4% error limit at update 1,000 and misses at 1,001</title>
+<desc id="d">Relative coefficient error alternates between 4.16 percent on odd updates and exactly 4 percent on even updates. Updates 5 through 996 are omitted. The dashed vertical line separates the test window from the next update.</desc>
 <rect width="658" height="276" fill="#f8faf9"/>
 <rect x="568" width="90" height="276" fill="#eee9df"/>
-<g font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#182d37">
-<text x="19" y="35" font-size="22" font-weight="bold">Relative coefficient error</text>
+<g font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#182d37">
+<text x="19" y="35" font-size="25" font-weight="bold">Relative coefficient error at the 4% limit</text>
 <text x="611" y="35" text-anchor="middle">Next</text>
 <path d="M568 0V276" stroke="#8b7956" stroke-dasharray="5 4"/>
 <path d="M98 86H295 M351 86H642" stroke="#adbdbe" stroke-width="1.5"/>
-<path d="M98 206H295 M351 206H642" stroke="#007468" stroke-width="2.5" stroke-dasharray="6 4"/>
-<text x="19" y="93" fill="#933e23" font-weight="bold">4.16%</text>
-<text x="19" y="213" fill="#005c54" font-weight="bold">4.00%</text>
+<path d="M98 206H295 M351 206H642" stroke="#163fc1" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="19" y="93" fill="#9b3513" font-weight="bold">4.16%</text>
+<text x="19" y="213" fill="#163fc1" font-weight="bold">4.00%</text>
 <text x="19" y="255">Update</text>
 <path d="m310 159 12 -25m3 25 12 -25" stroke-width="2" stroke="#65797d"/>''']
     for group in (range(4), range(4, 8), (7, 8)):
@@ -51,7 +51,7 @@ def render():
         if k % 2:
             svg.append(f'<circle cx="{x}" cy="{y}" r="8" fill="#a34020"/>')
         else:
-            svg.append(f'<rect x="{x-7}" y="{y-7}" width="14" height="14" fill="#00695f"/>')
+            svg.append(f'<rect x="{x-7}" y="{y-7}" width="14" height="14" fill="#163fc1"/>')
         svg.append(f'<text x="{x}" y="255" text-anchor="middle">{k}</text>')
     svg.append("</g></svg>\n")
     return "\n".join(svg)

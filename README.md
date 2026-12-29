@@ -1,129 +1,64 @@
 # Learning from Prices
 
-[Results](RESULTS.md) · [Figures](docs/FIGURE_DESCRIPTIONS.md) · [Derivation](docs/PARTIAL_ORBIT.md) · [Rebuild](#rebuild) · [Provenance](PROVENANCE.md)
+A price rule can pass a 5% error test for a thousand updates and still never converge. In the example below, its weights alternate between two states. The relative error in the coefficients is 4.16% on every odd update and exactly 4% on every even one.
 
-**When do the weights in a price rule get close to a fixed point
-and stay close through update 1,000?** The original calculation paired
-weights from different steps. Fixing it changed **13,125 of 32,400**
-answers on the grid.
-The same **1,833 of 8,100** settings remained locally unstable.
+![Odd updates miss the 4% limit. Even updates meet it. A vertical line marks the end of the test at update 1,000.](docs/finite-window.svg)
 
-The model comes from Francesca Bastianello and Paul Fontanier’s
-*Expectations and Learning from Prices*. The price rule assigns weights
-to a signal and to the expected supply of an asset.
+Now require the error to stay at or below 4% from a chosen update through 1,000. Only the last update qualifies. Extend the test through 1,001 and no start qualifies.
 
-## What changed in the reproduction?
+This [exact two-cycle](docs/PARTIAL_ORBIT.md#when-a-cycle-stays-in-the-band) lies outside the grid in this reproduction of Francesca Bastianello and Paul Fontanier’s [*Expectations and Learning from Prices*](https://doi.org/10.1093/restud/rdae059). A finite test measures how closely the rule tracks its fixed point over the chosen interval.
 
-Starting from zero, the benchmark calculation uses a provisional
-signal weight of `4/9`. The first update returns `68/103` for the
-signal and `16/103` for mean supply. The old formula paired `4/9`
-with `16/103`. Both weights must come from the same update.
+## Timing on the published grid
 
-Each setting has four limits on relative coefficient error, **5%,
-1%, 0.1% and 0.01%**. For each limit, find the first listed update
-from which every update through **1,000** meets the limit. If the
-last update misses, no start qualifies. A single setting can account
-for as many as four changed answers.
+Some traders see a signal about the value of an asset. Others try to infer it from the price. Each round of reasoning updates the weights on the signal and on expected supply.
 
-| Comparison | Count |
-| --- | ---: |
-| Grid settings with a change | 5,823 of 8,100 |
-| Changed answers on the separate sweep | 120 of 400 |
-| Disagreements with the forward calculation | 0 of 32,800 |
+An earlier formula in this reproduction combined weights from different rounds. Taking both from the same round changed when the error stayed within a given limit for **5,823 of 8,100 settings**. The same 1,833 settings remained locally unstable.
 
-An independent forward calculation checks all 8,200,000 updates
-across the grid and sweep, including the steps between listed starts.
-[Explore the grid](https://mateobodon.com/work/learning-from-prices)
-to see which settings changed, or [count the unstable settings by hand](docs/FIGURE_DESCRIPTIONS.md#figure-1-stability-regions).
+Consider a stable case where 36% of traders are informed, risk aversion is 2 and all three variances equal 0.16. The old calculation still missed the 0.1% error limit at update 1,000. The corrected calculation last missed at update 898.
 
-- [v1.0.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/v1.0.2)
-  preserves the earlier release.
-- [1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/9cc1f676775f146569219a4ef8f382282cefc03a)
-  corrected the first update. The change counts compare these two versions.
-- **1.0.3-dev.3**, the development build here, also tests cycles and
-  expanding paths over a finite window. That change leaves every grid
-  and sweep entry intact. [Check the two tables](docs/PARTIAL_ORBIT.md#verification)
-  or [trace an update by hand](docs/PARTIAL_ORBIT.md#a-two-line-diagnostic).
+- **899** is the first update from which the error stays within 0.1% through update 1,000.
+- **1,000** is the first qualifying start on the published list. Starting at 500, the previous choice on the list, would include the miss at 898.
 
-## Can a cycle pass the test?
+[Explore the grid](https://mateobodon.com/work/learning-from-prices) · [Trace the first update](docs/PARTIAL_ORBIT.md#a-two-line-diagnostic) · [Count unstable settings by hand](docs/FIGURE_DESCRIPTIONS.md#figure-1-stability-regions)
 
-This [exact two-cycle](docs/PARTIAL_ORBIT.md#when-a-cycle-stays-in-the-band)
-is a mathematical counterexample **outside the published grid**.
-The coefficient error alternates between 4.16% and 4.00% forever.
-The weights never settle, yet every update meets a 5% limit.
+The [results](RESULTS.md) compare four error limits and explain how two reference prices turn the same absolute difference into 16.64% and 23.41% in a separate model with private signals. The [figure guide](docs/FIGURE_DESCRIPTIONS.md) connects each result to its equations and source tables.
 
-![A two-cycle alternates between 4.16% and 4.00% coefficient error. Update 1,000 meets a 4% limit and 1,001 misses it.](docs/finite-window.svg)
+## Versions and sources
 
-At **4%**, only update 1,000 starts an unbroken run to the end of
-that window. Extend the window through 1,001 and no start qualifies.
+This software accompanies Mateo Bodon’s preprint [*When Finite Learning Looks Reliable: Equilibrium Consistency and Iteration Dynamics in Learning from Prices*](https://doi.org/10.21203/rs.3.rs-10743822/v1). Its timing results predate the correction.
 
-## Scope
+- [v1.0.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/v1.0.2) preserves the earlier implementation.
+- [1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/9cc1f676775f146569219a4ef8f382282cefc03a) corrected the first update. It changed 13,125 of 32,400 timing entries on the grid and 120 of 400 on a separate sweep.
+- **1.0.3-dev.3**, the development build here, also handles cycles and expanding paths over a finite window. That extension leaves every grid and sweep entry intact.
 
-This software accompanies Mateo Bodon’s manuscript *When Finite Learning
-Looks Reliable: Equilibrium Consistency and Iteration Dynamics in Learning
-from Prices*. The earlier counts in the manuscript predate this
-correction. The manuscript, external archives and cited article remain
-unchanged.
-
-The [results](RESULTS.md) separate the equilibrium in the article from
-the fixed point of a deposited routine. They explain why the same
-first-update price gap can appear as **16.64% or 23.41%** depending on
-the reference price.
-
-The 1,833 unstable paths approach a singular boundary where the
-signal weight vanishes. At exactly zero, the update uses a special starting
-rule that gives a nonzero weight. The limit therefore fails the
-fixed-point test.
-
-The Python code regenerates this repository’s calculations, figures
-and tables. Exact arithmetic determines the classifications. The
-[recorded MATLAB checks](provenance/recorded_source_checks.json) come
-from an earlier execution and carry the label `RECORDED_NOT_REGENERATED`.
-The third-party source and manuscript are excluded.
+The Python build preserves [selected MATLAB comparisons](provenance/recorded_source_checks.json) from an earlier run under the label `RECORDED_NOT_REGENERATED`. The [source record](PROVENANCE.md) identifies the routines and figures checked.
 
 ## Rebuild
 
-From the repository root, **Python 3.12 and its standard library** suffice
-to check the committed grid and sweep. The audit uses integer arithmetic
-and never calls the closed-form solution.
+From the repository root, check the committed grid and sweep with Make and the Python 3.12 standard library.
 
-```bash
+```sh
 make audit-partial
 ```
 
-For a full rebuild, use Python 3.12.2 with `qpdf`, `pdffonts` and `pdfinfo`
-on PATH. Poppler supplies the last two programs. A [hosted run](https://github.com/MateoBodon/learning-from-prices-reproduction/actions/runs/52232643925)
-stopped while setting up Python, before the checks began.
+This independent check iterates the rule in integer coordinates without calling the closed form. The reference run agreed on all 32,800 timing decisions. The [verification note](docs/PARTIAL_ORBIT.md#verification) explains how to compare the versions directly.
 
-```bash
+For a full rebuild, use Python 3.12.2 with `qpdf`, `pdffonts` and `pdfinfo` on your path. Poppler supplies the last two programs. Run these commands in a POSIX shell.
+
+```sh
 python3 -m venv .venv
-source .venv/bin/activate
+. .venv/bin/activate
 python -m pip install -r requirements.txt
-make test-partial
 make release
 ```
 
-`make test-partial` covers the first two vectors, the two-cycle,
-nearby parameter values, poles and the chart above. `make release`
-runs `make rebuild`, verifies the generated files and writes the archive,
-its SHA-256 digest and a manifest under `dist/`. These targets use local
-files after installation. A rebuild replaces only the listed generated
-files. To recreate the chart by itself, run
-`python replication/plot_cycle.py > dist/cycle.svg` after the release build.
+`make release` replaces the generated files, rebuilds and verifies the analysis, then writes the archive, its SHA-256 checksum and the [manifest](RELEASE_MANIFEST.json) under `dist/`. After installation the calculations run offline. For a quicker check, `make test-partial` tests the first two coefficient vectors, the two-cycle chart, limiting cases and poles.
 
-Use the [manifest](RELEASE_MANIFEST.json) to check a specific copy.
-When comparing builds across systems, start with the [exact results](RESULTS.md).
-[Display values and graphics](ENVIRONMENT.md) can differ even when every
-decision agrees.
+The [environment notes](ENVIRONMENT.md) explain how to compare builds across systems and why the [hosted run at 4f08394](https://github.com/MateoBodon/learning-from-prices-reproduction/actions/runs/52278956992) stopped during Python setup.
 
 ## Use of generative AI tools
 
-Mateo Bodon
-[personally reviewed and approved every result in 1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/9cc1f676775f146569219a4ef8f382282cefc03a/README.md#use-of-generative-ai-tools).
-Codex implemented and tested the corrections and the finite-window
-extension, including the two-cycle example. Its later work includes the
-figure guide, the Figure 3 layout, the code that calculates Table 2 and
-the comparison between systems.
+Mateo Bodon [personally reviewed and approved every result in 1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/9cc1f676775f146569219a4ef8f382282cefc03a/README.md#use-of-generative-ai-tools). Codex implemented and tested the corrections and the finite-window extension, including the two-cycle example. Subsequent work by Codex includes the code for Table 2, the system comparison, figure layouts and documentation.
 
 **Original release (v1.0.2).**
 

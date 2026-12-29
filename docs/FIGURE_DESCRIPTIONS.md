@@ -1,31 +1,24 @@
-# Reading the four figures
+# Stability and prices in two learning models
 
-[Stability](#figure-1-stability-regions) · [Timing](#figure-2-finite-iteration-error) · [Poles](#figure-3-pole-geometry) · [Price differences](#figure-4-private-map-paths)
+[Stability](#figure-1-stability-regions) · [Timing](#figure-2-finite-iteration-error) · [Poles](#figure-3-pole-geometry) · [Price differences](#figure-4-prices-under-two-rules)
+
+The first two figures study a market where some traders observe a common signal and others learn from the price. The last two turn to the model with private signals. All four figures come from the equations and parameter choices in the [Python analysis](../replication/run_analysis.py).
 
 ## Figure 1. Stability regions
 
-**You can recover all 1,833 unstable settings by counting diagonals.**
-Each cell shows how many of 100 weights are unstable at one pair
-of variance exponents. Moving one cell right and one down doubles
-one variance and halves the other. Their product stays fixed.
+Stability depends on the product of the two variances. Moving one cell to the right doubles the signal variance. Moving one cell down halves the noise variance. Take both steps and the product stays the same, so the count of unstable settings is unchanged.
 
-![A nine-by-nine grid. Counts fall from 49 in the lower left to 21 along the central diagonal and zero beyond it.](../figures/Fig1_stability_regions.png)
+![Each of nine cells on the central diagonal has 21 unstable settings. Counts rise to 49 toward the lower left and fall to zero above the diagonal.](../figures/Fig1_stability_regions.png)
 
 [Figure 1 PDF](../figures/Fig1_stability_regions.pdf) · [Grid values](../results/stability_grid_cells.csv)
 
-The signal and noise variances are `b = (4/25) × 2^i` and
-`c = (4/25) × 2^j`. Both exponents run from −4 through 4. Write the
-weight as `h = m/100` for integers 1 through 100.
-The [update multiplier](PARTIAL_ORBIT.md#derivation) has magnitude
-`h(1 − h) / (h² + 4bc)`. It exceeds one when
-`m(50 − m) > 20,000bc`. Substituting the two variances gives the test
-for this grid.
+Each cell counts how often the equilibrium is locally unstable as the share of informed traders rises from 1% to 100% in steps of one percentage point. The share `h` corresponds to φ in [Section F of the authors’ appendix](https://paulfontanier.github.io/papers/onlineappendix_PETinGE_BF_Restud.pdf#page=26). Write `h = m/100`. The signal and noise variances are `b = (4/25) × 2^i` and `c = (4/25) × 2^j`. Both exponents range from −4 through 4.
+
+With risk aversion set to 2, the [update multiplier](PARTIAL_ORBIT.md#derivation) has magnitude `h(1 − h) / (h² + 4bc)`. It exceeds one when `m(50 − m) > 20,000bc`. On this grid the test becomes
 
 **m(50 − m) > 512 × 2<sup>i + j</sup>**
 
-On the central diagonal, `i + j = 0`. At `m = 14` the left side is
-504. At `m = 15` it reaches 525. By symmetry around 25, the weights
-from 0.15 through 0.35 are unstable. That gives 21 per cell.
+On the central diagonal, `i + j = 0`. At `m = 14` the left side is 504. At `m = 15` it reaches 525. The expression is symmetric around 25, so the informed shares from 15% through 35% all give instability. That makes 21 settings per cell.
 
 | i + j | Cells | Unstable per cell |
 | --- | ---: | ---: |
@@ -36,74 +29,47 @@ from 0.15 through 0.35 are unstable. That gives 21 per cell.
 | 0 | 9 | 21 |
 | 1 through 8 | 36 | 0 |
 
-Multiply across each row and add. The remaining **6,267** settings
-are stable. None lands exactly on the boundary.
+Multiply the last two columns and add. Of the 8,100 settings, **1,833 are unstable and 6,267 are stable**. None lands exactly on the boundary.
 
 ## Figure 2. Finite-iteration error
 
-The sweep fixes the variances at 3/25 and 1/10. The right side of
-the same test is now 240. The shaded interval runs from 0.06 through
-0.44, the 39 unstable weights. The dashed line at 0.60 marks the
-benchmark.
+Outside the shaded interval the error eventually falls toward zero. Near the edges that can take many updates. At the benchmark, where 60% of traders are informed, the error stays within 1% from update 7 onward through 1,000. The first listed start that qualifies is 10.
 
-![Six curves show relative coefficient error after 1, 2, 3, 10, 99 and 100 updates. The last two nearly coincide over much of the sweep.](../figures/Fig2_finite_iteration_error.png)
+![Six curves show relative coefficient error after 1, 2, 3, 10, 99 and 100 updates. The last two almost coincide. Errors at those updates stay large across much of the shaded region.](../figures/Fig2_finite_iteration_error.png)
 
-[Figure 2 PDF](../figures/Fig2_finite_iteration_error.pdf) · [Sweep values](../results/source_sweep_cells.csv) · [Grid and sweep with exact-zero flags, 24 MB](../results/stability_grid.json)
+[Figure 2 PDF](../figures/Fig2_finite_iteration_error.pdf) · [Sweep values](../results/source_sweep_cells.csv) · [Full results with exact-zero flags, 24 MB](../results/stability_grid.json)
 
-Each curve counts returned updates. At the benchmark, the [first pair
-of coefficients](PARTIAL_ORBIT.md#a-two-line-diagnostic) is 68/103 and 16/103. The vertical
-axis is logarithmic. A point on the floor can mean a tiny error or an
-exact zero. The plot puts both at 10⁻¹⁸. At a weight of 1, the error is
-exactly zero on all six curves.
+Here the signal and noise variances are 3/25 and 1/10. The right side of the instability test is 240. That gives 39 unstable settings, from `h = 0.06` through `h = 0.44`. The dashed line marks the [benchmark](PARTIAL_ORBIT.md#a-two-line-diagnostic).
+
+The vertical axis uses a logarithmic scale. A point at the lower edge can mean either a tiny error or an exact zero. The plot puts both at 10⁻¹⁸. When all traders are informed, the error is exactly zero on all six curves.
 
 ## Figure 3. Pole geometry
 
-**A shrinking path can still reach a point where the next update
-is undefined.** This example uses the private-information model.
-The left panel takes `t = 1.216`. Start at the point marked **1**,
-where `w = t²`. One update sends it to `−t`, the red ring. The next
-update would divide by zero.
+Even a shrinking path can reach a point where the next update would divide by zero. In the upper panel, start at the point marked **1**. One update takes it to the red ring. The path ends there.
 
-![The left panel marks the pole and four starting points, numbered by their distance in updates from the pole. On the right, the magnitude grows, stays constant or shrinks as t moves from below one to above one.](../figures/Fig3_pole_geometry.png)
+![The upper panel marks the pole and four starting points numbered by their distance in updates from it. The lower panel compares growth, constant magnitude and decay.](../figures/Fig3_pole_geometry.png)
 
 [Figure 3 PDF](../figures/Fig3_pole_geometry.pdf) · [Exact pole checks](../results/boundary_pole_diagnostics.json)
 
-The [scalar reduction](../replication/check_theory.py) writes
-`y′ = ty/(y − 1)` in the coordinate `w = 1 − (1 + t)/y`.
-In that coordinate the rule looks linear, `w′ = −w/t`.
-The two open circles have different meanings.
+The [scalar reduction](../replication/check_theory.py) writes the rule as `y′ = ty/(y − 1)`. The change of variable `w = 1 − (1 + t)/y` turns it into a straight line, `w′ = −w/t`. Two values need special treatment.
 
 - At `w = −t` the current value is `y = 1`. The denominator of the next update vanishes.
 - At `w = 1` there is no finite current value of `y`.
 
-For any of the four numbered points, start at `(−t)^(j+1)`.
-Each valid update removes one power of `−t`. After exactly `j`
-updates the path reaches the pole.
+The upper panel uses `t = 1.216`. At point `j` the starting value is `(−t)^(j+1)`. Each valid update removes one power of `−t`. After exactly `j` updates the path reaches the pole.
 
-The right panel starts all three paths at `w₀ = −250/581`.
-It shows magnitude, so it hides the sign changes. At `t = 1` the
-horizontal line represents two alternating values. At `t = 0.82` the
-magnitude grows. At `t = 1.216` it shrinks.
+The lower panel starts all three paths at `w₀ = −250/581`. It shows magnitudes, which hide changes of sign. At `t = 1` the horizontal line represents two alternating values. At `t = 0.82` the magnitude grows. At `t = 1.216` it shrinks.
 
-## Figure 4. Private-map paths
+## Figure 4. Prices under two rules
 
-The two rules disagree about the weight on mean supply. The article’s
-update uses denominator `H` for that weight. The deposited fixed-point
-routine uses `D`. At their fixed points the weights are `80/581` and
-`11080/116781`, a difference of **5000/116781**, or about 0.0428.
+The two prices are closer at update 10 than they are in the long run. Their absolute difference falls to 0.0098, then rises to 0.0379 by update 20. The gap between the fixed points is 0.0428.
 
-![The left panel shows both weights oscillating around distinct fixed levels over 20 updates. In the right panel each price difference is flat across the plotted interval.](../figures/Fig4_private_map_paths.png)
+![The weight on expected supply oscillates toward two distinct levels. The absolute price gap is 0.2507 at update 1 and falls below the fixed-point gap at updates 10 and 20.](../figures/Fig4_private_map_paths.png)
 
-[Figure 4 PDF](../figures/Fig4_private_map_paths.pdf) · [Exact values](../tables/table2_private_identities.csv)
+[Figure 4 PDF](../figures/Fig4_private_map_paths.pdf) · [Price differences](../results/price_gap_grid.json) · [Exact values](../tables/table2_private_identities.csv)
 
-Why are the lines on the right flat? The two rules give the same
-coefficient on the realization `x`. Subtract the price functions and
-the terms in `x` cancel. The panel compares absolute differences
-after 1, 10 and 20 updates for `x` from 0.5 to 1.5. The dotted line
-marks the fixed-point difference. To get the [relative gaps](../RESULTS.md#why-are-there-two-first-update-percentages),
-choose a reference price. Table 1 of the preprint gives 16.64% for the first update
-on its original grid. The separate 101-point grid uses a narrower
-range and a fixed reference price, giving 23.41%.
+The upper panel shows the weight on expected supply. The article’s update uses denominator `H` for that weight. A fixed-point routine in the deposit uses `D`. The light horizontal lines mark the two limiting weights, `80/581` and `11080/116781`.
 
-The [source record](../PROVENANCE.md) explains why the discrepancy alone
-does not establish a change in the original article’s figures.
+The lower panel gives one difference per horizon. Both rules put the same weight on the realization `x`, so the terms in `x` cancel when the price functions are subtracted. With expected supply equal to one, the absolute price difference equals the gap between the weights on expected supply at all 101 realizations from 0.50 to 1.50.
+
+The [reference price](../RESULTS.md#price-differences-and-reference-prices) explains why the same first-update difference gives 16.64% in Table 1 of the preprint and 23.41% on the narrower grid. The [source record](../PROVENANCE.md#the-fixed-point-routine) explains which output the authors’ plotting driver used.

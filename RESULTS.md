@@ -1,65 +1,50 @@
-# What the calculations show
+# Timing, stability and price differences
 
-## When does the rule become unstable?
+Correcting the first update moved the reported timing in one direction. Of the 13,125 grid entries that changed, **13,117 reached the error limit earlier** and eight qualified for the first time at update 1,000. The correction left every local stability classification intact.
 
-Exactly **1,833 of 8,100** grid settings are unstable. On the separate
-sweep, 39 of 100 weights are unstable. The [diagonals in Figure 1](docs/FIGURE_DESCRIPTIONS.md#figure-1-stability-regions)
-give a way to check both counts by hand.
+## Timing at four error limits
 
-Correcting the [first update](docs/PARTIAL_ORBIT.md) changes when paths
-meet an error limit. At the benchmark the first signal and mean-supply
-weights are `68/103` and `16/103`. The direct update and the closed
-form give identical coefficient and price errors at every listed horizon
-for that start.
+For each setting, the calculation asks when the relative error in the coefficients falls within a limit and stays there through update 1,000. Take the largest absolute difference between corresponding coefficients and divide it by the largest absolute coefficient at the fixed point.
 
-- The closest stable grid setting has multiplier magnitude `625/626`.
-  No grid or sweep setting lies exactly on the boundary.
-- The exact scan found no finite poles on either set of paths.
-- For stable paths the persistence check covers 25,068 grid decisions
-  and 244 sweep decisions. All agree. On every unstable path the error
-  relative to the nonzero fixed point still exceeds 5% at update 1,000.
-- The separate integer audit covers **all** paths. It visits 8,200,000
-  updates and checks 32,800 persistence decisions and 196,800
-  finite-horizon agreement flags. The stable cases above are included.
+The table compares [v1.0.2 and the corrected calculation](docs/PARTIAL_ORBIT.md#verification). Each row counts changes in the first qualifying start among the twelve listed updates. The grid has 8,100 settings per row. A separate sweep holds the variances fixed and varies the share of informed traders across 100 settings.
 
-## Why are there two first-update percentages?
+| Error limit | Grid | Sweep |
+| ---: | ---: | ---: |
+| 5% | 2,320 | 38 |
+| 1% | 3,805 | 35 |
+| 0.1% | 3,824 | 26 |
+| 0.01% | 3,176 | 21 |
+| **Total** | **13,125** | **120** |
 
-The two private-information rules differ in the weight they put on
-mean supply. With mean supply fixed at one, the first update gives
-an absolute price difference of `15000/59843`. The percentage depends
-on the comparison price.
+A single setting can contribute to all four rows. At least one answer changed at 5,823 grid settings and 51 sweep settings. Most grid changes came early. In 5,013 cases the answer moved from update 2 to 1, and in 3,976 it moved from 3 to 2. The list can also hide a change. At the [benchmark](docs/PARTIAL_ORBIT.md#consequences-for-persistence) the 0.1% limit first holds at update 11 instead of 12. Both round up to 20 on the list.
 
-[Table 2 in this repository](tables/table2_private_identities.csv)
-corresponds to Table 1 of the preprint. It uses the largest absolute
-price from the article’s rule on the original grid, 0.20 to 1.80 in
-steps of 0.01. The prior mean, mean supply and realized supply are each
-one. The reference price changes with the horizon.
+## Local stability
 
-- **First update.** Divide by 3879/2575 to get 125000/751233, or **16.64%**.
-- **Fixed point.** Divide the smaller gap of 5000/116781 by 2519/2075
-  to get 125000/3544233, or **3.53%**.
+The [correction](docs/PARTIAL_ORBIT.md#a-two-line-diagnostic) aligns the signal and expected supply weights at the first update. It leaves the multiplier that governs later deviations unchanged. Its magnitude exceeds one at **1,833 of 8,100 grid settings** and **39 of 100 sweep settings**. The [diagonals in Figure 1](docs/FIGURE_DESCRIPTIONS.md#figure-1-stability-regions) give a way to check both counts.
 
-The [second calculation](results/price_gap_grid.json) narrows the range
-to 0.50 through 1.50 and uses the **same** fixed-point reference price,
-`31111/29050`, at both horizons. The first gap becomes
-`750000/3204433` (23.41%) and the fixed-point gap becomes
-`250000/6253311` (4.00%).
+The closest stable setting on the grid has multiplier magnitude `625/626`. Neither design contains a case exactly on the stability boundary, and the [exact scan](results/finite_pole_certificate.json) found no path that would divide by zero.
 
-Dividing the first percentage by the fixed-point percentage gives
-`168773/35773` on the original grid. With a common denominator the ratio
-is `603/103`, exactly the ratio of the two absolute price differences.
+On the unstable paths, the signal weight approaches zero. At zero the rule substitutes a provisional weight, so applying it again would move the price rule away from that limit. By update 1,000 every unstable path still misses the 5% test against the nonzero fixed point. The [cycle and expanding path outside these designs](docs/PARTIAL_ORBIT.md#when-a-cycle-stays-in-the-band) show why a finite test alone cannot establish stability.
 
-## Which coefficient changes?
+The [integer audit](replication/audit_partial.py) follows each path through every update. It confirms all 32,800 timing entries and the 196,800 comparisons of finite accuracy with stability at six individual updates. The [formula check](results/persistence_certificate.json) covers the stable subset of those paths and reports the smallest error on unstable paths at the end of the window.
 
-The article’s update uses denominator `H`. Its fixed point in coefficient
-order is `(304/581, 277/581, 80/581, -4432/14525)`. Using denominator
-`D` in the deposited fixed-point routine changes only the third
-coefficient, to `11080/116781`. Substituting that value in the article’s
-market-clearing condition leaves a residual of `5000/116781`.
+## The weight on expected supply
 
-[Figure 4](docs/FIGURE_DESCRIPTIONS.md#figure-4-private-map-paths)
-shows the size of the shift across realizations. The [source record](PROVENANCE.md)
-explains which routine produced the original plots. The calculations
-in [results](results/) distinguish exact quantities, approximations
-for display and undefined states.
+A separate calculation studies the model with private signals. The article’s rule uses a denominator called `H` for the weight on expected supply. A fixed-point routine in the authors’ replication package uses `D` instead.
 
+At the benchmark the article’s fixed point is `(304/581, 277/581, 80/581, -4432/14525)`. The alternative denominator changes only the third coefficient, from `80/581` to `11080/116781`. Substituting the second value into the article’s market-clearing condition leaves a residual of `5000/116781`.
+
+The [plotting driver](PROVENANCE.md#the-fixed-point-routine) does not use that output to draw the article’s figures. [Figure 4 here](docs/FIGURE_DESCRIPTIONS.md#figure-4-prices-under-two-rules) compares the two rules directly.
+
+## Price differences and reference prices
+
+With expected supply set to one, the first update gives the same absolute price difference, `15000/59843`, across all realizations. Two choices of reference price turn that difference into **16.64%** and **23.41%**. At the fixed point the difference falls to `5000/116781`.
+
+[Table 2](tables/table2_private_identities.csv) corresponds to Table 1 in the preprint. The prior mean, expected supply and realized supply each equal one. The reference price is the largest absolute price from the article’s rule at each horizon, for realizations from 0.20 to 1.80 in steps of 0.01.
+
+- At the first update, dividing by 3879/2575 gives 125000/751233, or **16.64%**.
+- At the fixed point, dividing by 2519/2075 gives 125000/3544233, or **3.53%**.
+
+The [second calculation](results/price_gap_grid.json) narrows the range to 0.50 through 1.50 and uses a single reference price, `31111/29050`, from the fixed point of the article’s rule. The first percentage becomes 750000/3204433 (**23.41%**) and the second becomes 250000/6253311 (**4.00%**).
+
+The choice matters when comparing horizons. Dividing the first percentage by the second gives `168773/35773` on the original grid. With a common reference price it gives `603/103`, exactly the ratio of the two absolute differences.
