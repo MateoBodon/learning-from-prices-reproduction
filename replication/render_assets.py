@@ -102,8 +102,18 @@ def figure1():
 
 def figure2():
     d = json.load(open(ROOT / "results/stability_grid.json"))
-    cells = d["source_sweep"]["cells"]
-    phis = np.arange(1, 101) / 100
+    sweep = d["source_sweep"]
+    cells = sweep["cells"]
+    phis = np.array([row["phi_index"] for row in cells]) / 100
+    # The multiplier has magnitude greater than one precisely when
+    # (h - 1/4)^2 < 1/16 - A^2 b c / 2. The curves use whole percentages.
+    b, c = (F(sweep["parameters"][key]["rational"]) for key in ("b", "c"))
+    radius_squared = F(1, 16) - ra.A**2 * b * c / 2
+    for row in cells:
+        unstable = (F(row["phi_index"], 100) - F(1, 4)) ** 2 < radius_squared
+        if unstable != (row["asymptotic"] == "UNSTABLE"):
+            raise ValueError("Figure 2 shading disagrees with the source sweep")
+    radius = np.sqrt(float(radius_squared))
     ks = [1, 2, 3, 10, 99, 100]
     colors = [RED, "#7c3aed", GOLD, GREEN, BLUE, GRAY]
     styles = ["-", "--", "-.", ":", (0, (5, 1)), (0, (3, 1, 1, 1))]
@@ -127,11 +137,11 @@ def figure2():
             markevery=10,
             ms=3.2,
         )
-    ax.axvspan(0.06, 0.44, color=RED, alpha=0.09)
+    ax.axvspan(0.25 - radius, 0.25 + radius, color=RED, alpha=0.09)
     ax.text(
         0.25,
         5e2,
-        "Unstable",
+        "Locally unstable",
         color=RED,
         fontsize=11,
         ha="center",

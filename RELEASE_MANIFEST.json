@@ -62,9 +62,9 @@
       "sha256": "4b26f62c12c4f001b5907862aa1c615541fc9638f0b141db2299abe29a0145a0"
     },
     {
-      "bytes": 6442,
+      "bytes": 6850,
       "path": "docs/FIGURE_DESCRIPTIONS.md",
-      "sha256": "3b0df1ffbaa5213437afa30f048534f3a909124c2287b06671da8c3bbf6a5ceb"
+      "sha256": "d463d47d3d05ef5c0957103ec39cb09bc017dc1a8973cce69465fbfd3dc51f88"
     },
     {
       "bytes": 9841,
@@ -87,14 +87,14 @@
       "sha256": "63d21d281db514cc119a0c396daeb12578b860926a0614f83949516037278284"
     },
     {
-      "bytes": 27416,
+      "bytes": 27902,
       "path": "figures/Fig2_finite_iteration_error.pdf",
-      "sha256": "54be64a035779984cb45e949565d9e007347850981313de827587c6248994202"
+      "sha256": "a24a86336981503d9e1bec158ba42441c419f847f1afe49bc09643517894d952"
     },
     {
-      "bytes": 213307,
+      "bytes": 216235,
       "path": "figures/Fig2_finite_iteration_error.png",
-      "sha256": "7637bffbcd34ebfaf5e33389fcc211042aec05cfdcba781305ce328e1456fb3b"
+      "sha256": "a78783763281b2c7d7e8f7eed55aa969ae5beb4b28707ee2ab735026e5656dff"
     },
     {
       "bytes": 35360,
@@ -157,9 +157,9 @@
       "sha256": "f3b4f1b98caadd22450caeb8eb031a1c12542d2e7b711cefcba8ffa52c1f1fe4"
     },
     {
-      "bytes": 17663,
+      "bytes": 18286,
       "path": "replication/render_assets.py",
-      "sha256": "15d6e06c385468142cb2c787311b84d8dbaa782595ad922269c1590f2f972aec"
+      "sha256": "5b55028e23fb110ff37a8ea6e6f2b347070382b191214654f4999695aa8ea881"
     },
     {
       "bytes": 55389,

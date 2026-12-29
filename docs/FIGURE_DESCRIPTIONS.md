@@ -33,13 +33,15 @@ Multiply the last two columns and add. Of the 8,100 settings, **1,833 are unstab
 
 ## Figure 2. Finite-iteration error
 
-Outside the shaded interval the error eventually falls toward zero. Near the edges that can take many updates. At the benchmark, where 60% of traders are informed, the error stays within 1% from update 7 onward through 1,000. The first listed start that qualifies is 10.
+At the [benchmark](PARTIAL_ORBIT.md#a-two-line-diagnostic), 60% of traders are informed. From update 7 through update 1,000, the largest absolute error across the four coefficients stays within 1% of the largest equilibrium coefficient in absolute value. The [table](PARTIAL_ORBIT.md#consequences-for-persistence) skips from update 5 to update 10, so it reports 10.
 
-![Six curves show relative coefficient error after 1, 2, 3, 10, 99 and 100 updates. The last two almost coincide. Errors at those updates stay large across much of the shaded region.](../figures/Fig2_finite_iteration_error.png)
+![Relative coefficient error after 1, 2, 3, 10, 99 and 100 updates. The last two curves almost coincide. Errors remain large across much of the shaded region, which extends from about 5.38% to 44.62% informed.](../figures/Fig2_finite_iteration_error.png)
 
 [Figure 2 PDF](../figures/Fig2_finite_iteration_error.pdf) · [Sweep values](../results/source_sweep_cells.csv) · [Full results with exact-zero flags, 24 MB](../results/stability_grid.json)
 
-Here the signal and noise variances are 3/25 and 1/10. The right side of the instability test is 240. That gives 39 unstable settings, from `h = 0.06` through `h = 0.44`. The dashed line marks the [benchmark](PARTIAL_ORBIT.md#a-two-line-diagnostic).
+The shading shows where the fixed point is locally unstable. With signal and noise variances of 3/25 and 1/10, the test above reduces to `m(50 − m) > 240`, where `m` is the percentage of informed traders. The boundaries are 25 ± √385, or about 5.38% and 44.62%. At either boundary the multiplier has magnitude one.
+
+The calculation uses whole percentages. That leaves 39 unstable settings on the grid, from 6% through 44%. At 5.5% the fixed point is already unstable, even though the curves simply connect the values at 5% and 6%.
 
 The vertical axis uses a logarithmic scale. A point at the lower edge can mean either a tiny error or an exact zero. The plot puts both at 10⁻¹⁸. When all traders are informed, the error is exactly zero on all six curves.
 
