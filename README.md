@@ -18,7 +18,9 @@ The error rises above 1% again at updates 587 and 589. The unbroken run starts a
 
 Here 36% of traders observe the signal and risk aversion is 2. The prior variance is 0.16, the variance of the noise in the signal is 0.64 and the variance of the supply shock is 0.04. The [derivation](docs/PARTIAL_ORBIT.md#the-size-of-the-timing-change) explains why a mismatch of one round can cost hundreds of updates. The [results](RESULTS.md#timing-at-four-error-limits) show how often the listed starts conceal a change across the grid.
 
-[Open the grid file on GitHub](https://github.com/MateoBodon/MateoBodon/blob/f8e462df1cc281dd233cb0e2498d2d07f5ace2fc/guides/convergence.html) and choose **Download raw file**. Open the saved file in a browser and switch between **Every update** and **Listed starts**. The [online note](https://mateobodon.com/work/learning-from-prices) traces the error in the earlier formula.
+In the [interactive grid](https://github.com/MateoBodon/MateoBodon/blob/0883f2bb0586974608777af8882fc9a55807d882/guides/convergence.html), switch between **Every update** and **Listed starts**. The chart below the grid shows another case where an even update passes and the next odd one misses. For the corrected rule on a stable path from zero, [a pass on an odd update guarantees that every later update passes](https://github.com/MateoBodon/MateoBodon/blob/0883f2bb0586974608777af8882fc9a55807d882/guides/persistence.md).
+
+To try the grid, choose **Download raw file** on GitHub and open the saved HTML file in a browser. On a phone, tap **More file actions** beside the filename and choose **Download**. The [online note](https://mateobodon.com/work/learning-from-prices) traces the error in the earlier formula.
 
 ## A cycle that passes a finite test
 
@@ -44,14 +46,14 @@ The Python build preserves [selected MATLAB comparisons](provenance/recorded_sou
 
 ## Rebuild
 
-From the repository root, run these checks on the committed tables with Python 3.12 and Make. Both use only the standard library.
+In a clean checkout, run these commands from the project root with Python 3.12 and Make. Both use only the standard library.
 
 ```sh
 python3 replication/compare_starts.py
 make audit-partial
 ```
 
-The first command follows both versions of the rule on stable paths. It checks the corrected table, reports the changes hidden between listed starts and reproduces the example above. The [verification note](docs/PARTIAL_ORBIT.md#verification) explains how to check the original table and export the comparison. The second command checks the corrected rule at every update across both designs, including unstable paths.
+The first command follows both formulas on stable paths and reproduces the example above. The [timing comparison](docs/PARTIAL_ORBIT.md#first-qualifying-updates) can also check the original table and export the results. The second command independently checks the current grid and sweep at every update, including unstable paths.
 
 For a full rebuild, use Python 3.12.2 with `qpdf`, `pdffonts` and `pdfinfo` on your path. Poppler supplies the last two programs. Run these commands in a POSIX shell.
 
@@ -64,11 +66,11 @@ make release
 
 `make release` replaces the generated files, rebuilds and verifies the analysis, then writes the archive, its SHA-256 checksum and the [manifest](RELEASE_MANIFEST.json) under `dist/`. After installation the calculations run offline. For a quicker check, `make test-partial` tests the first two coefficient vectors, the two-cycle chart, limiting cases and poles.
 
-The [environment notes](ENVIRONMENT.md) explain how to compare builds across systems and why the [hosted run at 4f08394](https://github.com/MateoBodon/learning-from-prices-reproduction/actions/runs/52278956992) stopped during Python setup.
+On [macOS and Ubuntu](ENVIRONMENT.md#the-same-calculation-on-two-systems), the two builds agreed on every listed decision. Some logarithms differed in the last digit. If the timing comparison rejects a rebuilt file, [use a separate copy of the published grid](ENVIRONMENT.md#comparing-the-two-formulas) and keep your local results.
 
 ## Use of generative AI tools
 
-Mateo Bodon [personally reviewed and approved every result in 1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/9cc1f676775f146569219a4ef8f382282cefc03a/README.md#use-of-generative-ai-tools). Codex implemented and tested the corrections and the finite-window extension, including the two-cycle example. Codex also derived and tested the comparison of first qualifying updates and prepared the code for Table 2, the system comparison, figure layouts and documentation.
+Mateo Bodon [personally reviewed and approved every result in 1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/9cc1f676775f146569219a4ef8f382282cefc03a/README.md#use-of-generative-ai-tools). Codex implemented and tested the corrections and the finite-window extension, including the two-cycle example. Codex also derived the comparison of first qualifying updates, checked both builds and prepared the code for Table 2, the input checks, figure layouts and documentation.
 
 **Original release (v1.0.2).**
 

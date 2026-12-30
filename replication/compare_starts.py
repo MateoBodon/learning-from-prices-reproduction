@@ -4,7 +4,8 @@
 Run from the repository root with Python 3.12 and its standard library.
 The calculation reconstructs both paths on the stable settings. The JSON
 tables record only the first listed start. Supply --original to check
-those starts against v1.0.2 as well as the current release.
+those starts against v1.0.2 as well as the current release. After a
+rebuild, --corrected can point to a separate copy of the published grid.
 
 See docs/PARTIAL_ORBIT.md for the zero start, the parity argument and
 the error ratio after shifting the original path by one update.
@@ -166,10 +167,25 @@ def listed(k):
     return NEVER if k is None else next(start for start in STARTS if start >= k)
 
 
-def verify(cells, path, digest, column):
-    raw = path.read_bytes()
+def reference(path: Path, digest: str, option: str) -> bytes:
+    """Read once. Verify the exact input before starting either calculation."""
+    label = f"{option} {path}"
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        raise ValueError(f"Cannot read {label} ({exc.strerror}).") from exc
     if hashlib.sha256(raw).hexdigest() != digest:
-        raise ValueError(f"Wrong revision or modified table: {path}")
+        hint = (
+            "Use --corrected with a clean copy of the published grid. "
+            "To check your rebuild instead, run make audit-partial."
+            if option == "--corrected"
+            else "Use --original with the unmodified v1.0.2 grid."
+        )
+        raise ValueError(f"Published file mismatch for {label}. {hint} See ENVIRONMENT.md.")
+    return raw
+
+
+def verify(cells, raw, path, column):
     table = json.loads(raw)
     seen = set()
     for group in (table["cells"], table["source_sweep"]["cells"]):
@@ -258,18 +274,26 @@ def main():
         description="Compare exact and listed starts through update 1,000."
     )
     parser.add_argument(
+        "--corrected", type=Path, default=Path("results/stability_grid.json"),
+        help="published corrected grid (default: %(default)s)",
+    )
+    parser.add_argument(
         "--original", type=Path, help="also verify the v1.0.2 stability_grid.json"
     )
     parser.add_argument("--csv", type=Path, help="create a new CSV with every stable comparison")
     args = parser.parse_args()
+    corrected = reference(args.corrected, CORRECTED, "--corrected")
+    original = reference(args.original, ORIGINAL, "--original") if args.original else None
     cells = calculate()
-    verify(cells, Path("results/stability_grid.json"), CORRECTED, 1)
-    if args.original:
-        verify(cells, args.original, ORIGINAL, 0)
+    verify(cells, corrected, args.corrected, 1)
+    if original is not None:
+        verify(cells, original, args.original, 0)
     if args.csv:
         export(cells, args.csv)
-    checked = "both tables" if args.original else "the corrected table"
-    print(f"The first listed starts match {checked} for all stable settings.")
+    print(f"Published corrected grid: {args.corrected}")
+    if args.original:
+        print(f"Published v1.0.2 grid: {args.original}")
+    print("First listed starts agree for every stable setting in the reference files above.")
     print("Changes include both earlier starts and cases where only the corrected rule qualifies (New).")
     print("A change is hidden if both paths give the same answer on the published list.")
     report("Grid", [v for (i, j, m), v in cells.items() if i is not None])

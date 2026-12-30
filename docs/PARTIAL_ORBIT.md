@@ -207,28 +207,32 @@ After [installing the dependencies](../README.md#rebuild), run `make test-partia
 
 ### First qualifying updates
 
-From a clean checkout of this development version, run
+In a clean checkout with the published grid, run
 
 ```sh
 python3 replication/compare_starts.py
 ```
 
-The [comparison](../replication/compare_starts.py) starts the two paths at their respective first outputs and iterates the rule with integer coordinates. Once two successive updates pass the tightest limit, each parity has passed and all remaining updates qualify. It checks stability for the entire grid and sweep and compares the stable answers with the committed corrected table. Use the committed JSON file, since the program checks its exact SHA-256 digest.
+The [comparison](../replication/compare_starts.py) starts the two paths at their respective first outputs and iterates the rule with integer coordinates. Once two successive updates pass the tightest limit, each parity has passed and all remaining updates qualify. It checks stability for the entire grid and sweep, then compares the listed starts for the stable cases with the published table.
 
-To check both tables and write one row per stable setting and error limit, download the original grid below as `../original.json` and run
+The comparison checks the SHA-256 digest of each reference before iterating. If you rebuilt the results, [retrieve the published grid separately](../ENVIRONMENT.md#comparing-the-two-formulas). Pass that file to `--corrected` to preserve both versions.
+
+To compare both published tables after a rebuild, save the original and corrected grids linked below as `../original.json` and `../corrected.json`, outside the repository. Then export the comparison to a new CSV.
 
 ```sh
 python3 replication/compare_starts.py \
-  --original ../original.json --csv ../starts.csv
+  --corrected ../corrected.json \
+  --original ../original.json \
+  --csv ../starts.csv
 ```
 
-The command creates a new file and refuses to overwrite one. In the CSV, `h_percent` is a percentage and `band` is a fraction. The `old_first_pass` and `new_first_pass` columns record a single pass. The `old` and `new` columns give the first start of an unbroken run. The `shift_factor` column gives the exact ratio [derived above](#advancing-the-old-path-one-step). It is empty when everyone is informed and both errors are zero.
+The command writes one row per stable setting and error limit. It refuses to overwrite an existing file. In the CSV, `h_percent` is a percentage and `band` is a fraction. The `old_first_pass` and `new_first_pass` columns record a single pass. The `old` and `new` columns give the first start of an unbroken run. The `shift_factor` column gives the exact ratio [derived above](#advancing-the-old-path-one-step). It is empty when everyone is informed and both errors are zero.
 
 ### Listed starts in the offline guide
 
-To check the grid embedded in the guide, use **Download raw file** for each of these four files. Save them together in a separate folder.
+Save these four files together in a separate folder. On GitHub, choose **Download raw file**. On a phone, open **More file actions** and choose **Download**. Both tables arrive with the same name, so rename the first before saving the second.
 
-- [convergence.html](https://github.com/MateoBodon/MateoBodon/blob/f8e462df1cc281dd233cb0e2498d2d07f5ace2fc/guides/convergence.html) and [verify_grid.py](https://github.com/MateoBodon/MateoBodon/blob/f8e462df1cc281dd233cb0e2498d2d07f5ace2fc/guides/verify_grid.py)
+- [convergence.html](https://github.com/MateoBodon/MateoBodon/blob/0883f2bb0586974608777af8882fc9a55807d882/guides/convergence.html) and [verify_grid.py](https://github.com/MateoBodon/MateoBodon/blob/0883f2bb0586974608777af8882fc9a55807d882/guides/verify_grid.py)
 - [Original grid](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/8763c2a00d0bd16a37b6a3c4cbed2baa3aeca9ba/results/stability_grid.json), saved as `original.json`
 - [Corrected grid](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/9cc1f676775f146569219a4ef8f382282cefc03a/results/stability_grid.json), saved as `corrected.json`
 

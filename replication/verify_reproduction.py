@@ -77,7 +77,7 @@ def load_json(relative: str) -> dict:
     path = ROOT / relative
     if path.is_symlink() or not path.is_file():
         raise SystemExit(f"missing, invalid, or symlinked JSON file: {relative}")
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = audit_partial.read_table(path)
     if not isinstance(payload, dict):
         raise SystemExit(f"JSON root is not an object: {relative}")
     return payload
@@ -133,16 +133,8 @@ def check_science() -> dict:
     stability = load_json("results/stability_grid.json")
     if stability.get("schema") != "learning-from-prices-stability-grid-v1":
         raise SystemExit("stability-grid schema mismatch")
-    if stability.get("counts") != {"BOUNDARY": 0, "STABLE": 6267, "UNSTABLE": 1833}:
-        raise SystemExit("stability-grid count mismatch")
-    if stability.get("finite_horizon_limiting_objects_at_k1000") != {
-        "NONZERO_FIXED_POINT": 6267,
-        "SINGULAR_BOUNDARY_LIMIT": 1833,
-    }:
-        raise SystemExit("stability-grid limiting-object mismatch")
-    source = stability.get("source_sweep", {})
-    if source.get("counts") != {"BOUNDARY": 0, "STABLE": 61, "UNSTABLE": 39}:
-        raise SystemExit("source-sweep count mismatch")
+    audit_partial.check_summary(stability)
+    source = stability["source_sweep"]
     if len(stability.get("cells", [])) != 8100 or len(source.get("cells", [])) != 100:
         raise SystemExit("stability-grid cell count mismatch")
     # With h = m / 100, instability is equivalent to m(50-m) > 20000 b c.

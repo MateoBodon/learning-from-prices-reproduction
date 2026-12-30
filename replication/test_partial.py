@@ -1,14 +1,75 @@
 """Regression checks for the zero-state substitution and finite horizon clock."""
 
+import sys
+from hashlib import sha256
 from fractions import Fraction as F
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase, main
+from unittest.mock import patch
 
 import audit_partial as audit
+import compare_starts as starts
 import run_analysis as model
 
 ZERO = (F(0),) * 4
 BENCHMARK = F(4, 25), F(3, 25), F(1, 10), F(3, 5)
+
+
+class TableInputTests(TestCase):
+    def test_sweep_cell_keeps_types_and_exact_fraction(self):
+        key, params = next(audit.design(False))
+        row = {"phi_index": key[0], **audit.scan(*params)}
+        row["epsilon"] = audit.fraction_record(F(row["epsilon"]))
+        self.assertEqual(row["persistent_entry"]["0.05"], 1)
+        entries = row["persistent_entry"]
+        flags = row["agreement"]["1"]
+        changes = [
+            {"phi_index": True},
+            {"epsilon": {**row["epsilon"], "numerator": 100}},
+            {"agreement": {**row["agreement"], "1": {**flags, "0.05": int(flags["0.05"])}}},
+        ]
+        changes.extend(
+            {"persistent_entry": {**entries, "0.05": bad}} for bad in (True, 1.0, "1")
+        )
+        with patch.object(audit, "design", return_value=[(key, params)]):
+            self.assertEqual(audit.audit_surface([row], grid=False)["cells"], 1)
+            for change in changes:
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    audit.audit_surface([{**row, **change}], grid=False)
+
+    def test_ambiguous_grid(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "grid.json"
+            for text in ('{"entries":{"0.05":5,"0.05":1}}', '{"value":NaN}'):
+                path.write_text(text, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    audit.read_table(path)
+
+    def test_reference_mismatch_precedes_calculation_and_export(self):
+        with TemporaryDirectory() as folder:
+            ref = Path(folder) / "reference.json"
+            out = Path(folder) / "starts.csv"
+            ref.write_bytes(b"{}\n")
+            args = ["compare_starts.py", "--corrected", str(ref), "--csv", str(out)]
+            with patch.object(sys, "argv", args), patch.object(starts, "calculate") as run:
+                with self.assertRaisesRegex(ValueError, "make audit-partial"):
+                    starts.main()
+                run.assert_not_called()
+            self.assertFalse(out.exists())
+
+            # A known first input must never let an incorrect second input through.
+            digest = sha256(ref.read_bytes()).hexdigest()
+            args.extend(["--original", str(ref)])
+            with (
+                patch.object(starts, "CORRECTED", digest),
+                patch.object(sys, "argv", args),
+                patch.object(starts, "calculate") as run,
+            ):
+                with self.assertRaisesRegex(ValueError, "v1.0.2"):
+                    starts.main()
+                run.assert_not_called()
+            self.assertFalse(out.exists())
 
 
 class PartialMapTests(TestCase):

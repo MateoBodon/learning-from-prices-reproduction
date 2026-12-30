@@ -95,22 +95,81 @@ def design(grid: bool):
                 yield (i, j, m), (a, a * F(2) ** i, a * F(2) ** j, F(m, 100))
 
 
+def read_table(path: Path) -> dict:
+    """Reject ambiguous input before json.loads can keep only the last value."""
+    def unique(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError(f"Duplicate JSON key in {path.name}")
+        return obj
+
+    def reject(token):
+        raise ValueError(f"Invalid JSON number {token} in {path.name}")
+
+    return json.loads(path.read_bytes(), object_pairs_hook=unique, parse_constant=reject)
+
+
+def same_decision(expected, reported) -> bool:
+    """Update 1 is an integer. A flag of true must never stand in for it."""
+    if type(expected) is not type(reported):
+        return False
+    if isinstance(expected, dict):
+        return expected.keys() == reported.keys() and all(
+            same_decision(value, reported[name]) for name, value in expected.items()
+        )
+    return expected == reported
+
+
+def fraction_record(value: F) -> dict:
+    n, d = value.as_integer_ratio()
+    return {"numerator": n, "denominator": d, "rational": f"{n}/{d}", "decimal": float(value)}
+
+
+def check_summary(stability: dict) -> None:
+    """Preserve the reported totals for both designs, including zero counts."""
+    sweep = stability.get("source_sweep")
+    if not isinstance(sweep, dict):
+        raise ValueError("Missing source sweep")
+    for name, data, stable, unstable in (
+        ("grid", stability, 6267, 1833), ("sweep", sweep, 61, 39)
+    ):
+        counts = {"STABLE": stable, "UNSTABLE": unstable, "BOUNDARY": 0}
+        limits = {"NONZERO_FIXED_POINT": stable, "SINGULAR_BOUNDARY_LIMIT": unstable}
+        if not same_decision(counts, data.get("counts")):
+            raise ValueError(f"Incorrect stability counts in {name}")
+        if not same_decision(limits, data.get("finite_horizon_limiting_objects_at_k1000")):
+            raise ValueError(f"Incorrect limiting objects in {name}")
+    params = {"a": F(4, 25), "b": F(3, 25), "c": F(1, 10)}
+    expected = {key: fraction_record(value) for key, value in params.items()}
+    if not same_decision(expected, sweep.get("parameters")):
+        raise ValueError("Incorrect source sweep parameters")
+
+
 def audit_surface(cells: list[dict], grid: bool) -> dict:
     fields = ("i", "j", "phi_index") if grid else ("phi_index",)
-    index = {tuple(row[f] for f in fields): row for row in cells}
-    if len(index) != len(cells):
-        raise ValueError("duplicate parameter identifier")
+    index = {}
+    for row in cells:
+        if not isinstance(row, dict):
+            raise ValueError("Expected one object per parameter setting")
+        key = tuple(row.get(field) for field in fields)
+        if any(type(v) is not int for v in key):
+            raise ValueError(f"Expected integer parameter identifiers: {key}")
+        if key in index:
+            raise ValueError(f"Duplicate parameter identifier: {key}")
+        index[key] = row
     counts = Counter()
     for key, params in design(grid):
+        if key not in index:
+            raise ValueError(f"Missing parameter identifier: {key}")
         observed = index.pop(key)
         checked = scan(*params)
         if "pole_k" in checked:
             raise ValueError((key, "unexpected pole", checked["pole_k"]))
         for field, expected in checked.items():
-            value = (
-                observed[field]["rational"] if field == "epsilon" else observed[field]
-            )
-            if expected != value:
+            value = observed.get(field)
+            if field == "epsilon":
+                expected = fraction_record(F(expected))
+            if not same_decision(expected, value):
                 raise ValueError(
                     (key, field, "independent", expected, "reported", value)
                 )
@@ -127,6 +186,9 @@ def audit_surface(cells: list[dict], grid: bool) -> dict:
 
 
 def audit(stability: dict) -> dict:
+    if not isinstance(stability, dict):
+        raise ValueError("Expected a grid object")
+    check_summary(stability)
     return {
         "grid": audit_surface(stability["cells"], True),
         "sweep": audit_surface(stability["source_sweep"]["cells"], False),
@@ -135,5 +197,9 @@ def audit(stability: dict) -> dict:
 
 
 if __name__ == "__main__":
-    data = json.loads((ROOT / "results" / "stability_grid.json").read_text())
-    print(json.dumps(audit(data), indent=2, sort_keys=True))
+    grid = ROOT / "results" / "stability_grid.json"
+    try:
+        result = audit(read_table(grid))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise SystemExit(f"Cannot verify {grid.name}: {exc}") from exc
+    print(json.dumps(result, indent=2, sort_keys=True))
