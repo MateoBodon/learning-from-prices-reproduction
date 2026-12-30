@@ -52,14 +52,14 @@
       "sha256": "851c4da41b15a07b5afbf537967895ed21352a00958549f71af830f52145c506"
     },
     {
-      "bytes": 6060,
+      "bytes": 7191,
       "path": "README.md",
-      "sha256": "9f75fba563d7177972ea95e5f5442be490f6f763f3c60a1a9ede728769971b01"
+      "sha256": "a13a8bcd28f58e8b8665b392091226dd57a3fd304858dabcd9c39e4347a5a359"
     },
     {
-      "bytes": 5180,
+      "bytes": 6552,
       "path": "RESULTS.md",
-      "sha256": "4b26f62c12c4f001b5907862aa1c615541fc9638f0b141db2299abe29a0145a0"
+      "sha256": "c24e4abf0d64673cd3671ae23f48f43bea68ce6c67f12838a419e0e958a264fa"
     },
     {
       "bytes": 6850,
@@ -67,9 +67,9 @@
       "sha256": "d463d47d3d05ef5c0957103ec39cb09bc017dc1a8973cce69465fbfd3dc51f88"
     },
     {
-      "bytes": 9841,
+      "bytes": 16051,
       "path": "docs/PARTIAL_ORBIT.md",
-      "sha256": "04ba3f5108b92f496530cff9cb7755dbfa20dd7af8a4747e0b475adbf98d807b"
+      "sha256": "843c23ca2ad8fe0f24f7ae6fcf0ffae4211ab7761a89cf9f03f6af621593fada"
     },
     {
       "bytes": 2551,
@@ -147,9 +147,14 @@
       "sha256": "83c01389d7fa1bebd5deaec33a76e9f4024e147abff73c4e6872aedb0dd362d7"
     },
     {
-      "bytes": 2251,
+      "bytes": 12146,
+      "path": "replication/compare_starts.py",
+      "sha256": "c8c9106d1a1d699875f34cc50c2de15d483601cdc519253e39570ca945903365"
+    },
+    {
+      "bytes": 2288,
       "path": "replication/file_inventory.py",
-      "sha256": "7a435ea73596c5b6ef6450f44ab70ea277e67a73b7a84748daf01d08f6b50095"
+      "sha256": "baa3018539fe637552a7eee049b5cbf99708ff6ccf6acb7aabd84b7f56f5561d"
     },
     {
       "bytes": 3016,

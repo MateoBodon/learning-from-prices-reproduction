@@ -89,6 +89,82 @@ The arrows run from v1.0.2 to the corrected value. A single number means the val
 
 The [grid and sweep](../RESULTS.md#timing-at-four-error-limits) use only the four tighter coefficient limits. The plotted errors in [Figure 2](FIGURE_DESCRIPTIONS.md#figure-2-finite-iteration-error) can change even where the listed answers agree. Both designs retain their original stability classifications and the same limiting objects identified at update 1,000.
 
+## The size of the timing change
+
+A mismatch of one round can cost far more than one extra update. Take `h = 0.36`, `a = 0.16`, `b = 0.64`, `c = 0.04` and `A = 2`. The corrected coefficient error stays within 1% from update 590. The earlier calculation needs 938 updates.
+
+The correction changes how far the weights start from their limiting values. It leaves the rate of decay alone. Here the deviations in the two affine recurrences retain 144/145 of their magnitude at every step, so a difference in the starting point can persist for hundreds of rounds.
+
+### Comparing the same round
+
+Assume a stable path, so `0 ≤ e < 1`. Use bars for the old weights. At update `k ≥ 1`, put `x = (−e)^(k−1)`. To reconstruct [the old path](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/8763c2a00d0bd16a37b6a3c4cbed2baa3aeca9ba/replication/run_analysis.py#L257-L276), pair the proxy signal weight with the first updated supply weight `q₁`. Iterating the same two affine recurrences from this mixed row gives
+
+```math
+\begin{aligned}
+\bar s_k &= \frac{s^*}{1+\delta x},\\
+q_1 &= q^*\frac{1+e}{1-\delta e},\\
+\bar q_k &= \frac{q^*+w x}{1+\delta x},\\
+w &= (1+\delta)q_1-q^*.
+\end{aligned}
+```
+
+These expressions reproduce `partial_closed` in v1.0.2. The code calls the multiplier magnitude `eps` and the numerator coefficient `w` above appears there as `r`.
+
+The coefficient error is the largest absolute coordinate difference divided by the largest absolute fixed coordinate. Call the errors before and after the correction `E_old` and `E_new`.
+
+### Advancing the old path one step
+
+The old signal weight at update `k + 1` equals the corrected one at `k`. The intercept and the weight on the supply shock also agree. Only the expected supply weight can give different errors at these two steps.
+
+All four absolute errors share the factor `|y|/(1 + δy)`, where `y = (−e)^k`. Before dividing by the fixed norm, the largest error among the three matching coordinates has constant `M`. The two expected supply errors have constants `U` and `V`.
+
+```math
+\begin{aligned}
+M &= \delta s^* \max(1,|z|),\\
+U &= (1+\delta)(q_1-q^*),\\
+V &= (1+\delta)q^*.
+\end{aligned}
+```
+
+For `e > 0` the common factors cancel, leaving an exact ratio that does not depend on the update.
+
+```math
+\begin{aligned}
+E_{\mathrm{old}}(k+1)&=G E_{\mathrm{new}}(k),\\
+G&=\frac{\max(M,U)}{\max(M,V)}.
+\end{aligned}
+```
+
+In the example, `G = 15696/1405`. The expected supply error dominates in both paths. Even after an extra round, the original error is **11.17 times as large** as the corrected error, to two decimal places.
+
+When `G ≤ 1`, the corrected rule can gain **at most one update** if both starts exist. If the corrected rule qualifies from `j`, the old rule qualifies from `j + 1` whenever that start fits inside the window. Rounding up to the published list can make a single step look much larger.
+
+## The last update
+
+For the coefficient error, **every qualifying run of two or more updates survives the correction**. A run of just one update survives too if the last update is even. These statements apply on stable paths from the zero start, for the same error limit and cutoff. At `e = 0` both paths already equal the fixed point at the first output.
+
+For `0 < e < 1`, first compare the expected supply errors at the same update. From the expressions above,
+
+```math
+\begin{aligned}
+|q_k-q^*|&=\lambda_k |\bar q_k-q^*|,\\
+\lambda_k &=
+ \frac{(1-\delta e)(1+\delta x)}
+ {(1+\delta)(1-\delta e x)}.
+\end{aligned}
+```
+
+Subtracting the numerator from the denominator gives `δ(1 + e)(1 − x) ≥ 0`. That coordinate can never spoil an earlier pass.
+
+For the other three coordinates the corrected value at `k` equals the old value at `k + 1`. Suppose the old rule passed at every update from `j` through `N`. The shift accounts for every corrected step before `N`. It remains to check the old values at `N + 1`.
+
+- If `j < N`, the old values at `N − 1` passed. Their errors decrease separately along the odd and even updates, so the old values at `N + 1` pass too.
+- If `j = N` and `N` is even, the shared error factor drops from `e^(N−1)/(1 − δe^(N−1))` at `N` to `e^N/(1 + δe^N)` at `N + 1`.
+
+Consequently, with the actual cutoff of 1,000, a qualifying start stays eligible on either list. The first qualifying start can only move earlier or stay put.
+
+The exception for an odd final update is real. Set `h = 0.50` and `b = c = 0.01`, keeping `a = 0.16` and `A = 2`. At update 71 the old relative error is 4.993% and the corrected error is 5.537%. If the test ended there, only the old path would qualify at 5%, and only from 71. With the actual cutoff the start moves from 133 to 132. The argument uses the largest absolute coefficient error. It gives no such guarantee for the price error.
+
 ## When a cycle stays in the band
 
 At `(a,b,c,h,A) = (1,1/100,25/8,1/4,2)`, the multiplier is `−1`. The first two outputs differ. The third repeats the first, so the rule keeps alternating. Both states meet a 5% limit on both measures.
@@ -106,7 +182,7 @@ In [1.0.3-dev.2](https://github.com/MateoBodon/learning-from-prices-reproduction
 
 For the calculation here, use the zero start, positive rational variances, `0 < h ≤ 1`, `A = 2` and a nonnegative rational error limit. A pole at or before update 1,000 leaves no complete run to the end. Both persistence functions then raise `ValueError`.
 
-On a defined path, subtract the fixed vector from the reconstruction above.
+Return to the corrected path and put `x = (−e)^K` and `D = 1 + δx`. On a defined path, subtract the fixed vector from the reconstruction above.
 
 ```math
 v_K-v^*=\frac{x}{D}
@@ -129,9 +205,30 @@ Codex derived and implemented the finite-window check. Neither published design 
 
 After [installing the dependencies](../README.md#rebuild), run `make test-partial` to compare the rational vectors directly. The separate `make audit-partial` command needs only Make and the Python standard library. It reconstructs the parameter choices, iterates the affine system in integer coordinates and compares the full coefficient vector to its stationary value by cross multiplication. It records the last violation of each limit over all 1,000 updates without invoking the closed form or assuming that two successive passes suffice.
 
-To compare versions, use **Download raw file** for each of these four files. Save them together in a separate folder.
+### First qualifying updates
 
-- [convergence.html](https://github.com/MateoBodon/MateoBodon/blob/6fe14b47764be526c64448425158a2f5d2e6413f/guides/convergence.html) and [verify_grid.py](https://github.com/MateoBodon/MateoBodon/blob/6fe14b47764be526c64448425158a2f5d2e6413f/guides/verify_grid.py)
+From a clean checkout of this development version, run
+
+```sh
+python3 replication/compare_starts.py
+```
+
+The [comparison](../replication/compare_starts.py) starts the two paths at their respective first outputs and iterates the rule with integer coordinates. Once two successive updates pass the tightest limit, each parity has passed and all remaining updates qualify. It checks stability for the entire grid and sweep and compares the stable answers with the committed corrected table. Use the committed JSON file, since the program checks its exact SHA-256 digest.
+
+To check both tables and write one row per stable setting and error limit, download the original grid below as `../original.json` and run
+
+```sh
+python3 replication/compare_starts.py \
+  --original ../original.json --csv ../starts.csv
+```
+
+The command creates a new file and refuses to overwrite one. In the CSV, `h_percent` is a percentage and `band` is a fraction. The `old_first_pass` and `new_first_pass` columns record a single pass. The `old` and `new` columns give the first start of an unbroken run. The `shift_factor` column gives the exact ratio [derived above](#advancing-the-old-path-one-step). It is empty when everyone is informed and both errors are zero.
+
+### Listed starts in the offline guide
+
+To check the grid embedded in the guide, use **Download raw file** for each of these four files. Save them together in a separate folder.
+
+- [convergence.html](https://github.com/MateoBodon/MateoBodon/blob/f8e462df1cc281dd233cb0e2498d2d07f5ace2fc/guides/convergence.html) and [verify_grid.py](https://github.com/MateoBodon/MateoBodon/blob/f8e462df1cc281dd233cb0e2498d2d07f5ace2fc/guides/verify_grid.py)
 - [Original grid](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/8763c2a00d0bd16a37b6a3c4cbed2baa3aeca9ba/results/stability_grid.json), saved as `original.json`
 - [Corrected grid](https://github.com/MateoBodon/learning-from-prices-reproduction/blob/9cc1f676775f146569219a4ef8f382282cefc03a/results/stability_grid.json), saved as `corrected.json`
 

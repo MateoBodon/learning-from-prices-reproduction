@@ -61,6 +61,7 @@ STATIC_FILES = {
     "replication/build_release.py",
     "replication/check_theory.py",
     "replication/clean_generated.py",
+    "replication/compare_starts.py",
     "replication/file_inventory.py",
     "replication/render_assets.py",
     "replication/run_analysis.py",

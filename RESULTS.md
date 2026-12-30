@@ -1,22 +1,40 @@
 # Timing, stability and price differences
 
-Correcting the first update moved the reported timing in one direction. Of the 13,125 grid entries that changed, **13,117 reached the error limit earlier** and eight qualified for the first time at update 1,000. The correction left every local stability classification intact.
+The earlier formula paired a signal weight from one round with an expected supply weight from the next. Aligning them brought the first qualifying update forward in **19,777** stable grid comparisons. In eight more, only the corrected path qualified. **None moved later.** The [proof](docs/PARTIAL_ORBIT.md#the-last-update) explains why this holds for the coefficient error when the final update is even.
 
 ## Timing at four error limits
 
-For each setting, the calculation asks when the relative error in the coefficients falls within a limit and stays there through update 1,000. Take the largest absolute difference between corresponding coefficients and divide it by the largest absolute coefficient at the fixed point.
+A start qualifies if the relative error stays within the limit from that update through 1,000, inclusive. To calculate the error, take the largest absolute difference between corresponding coefficients and divide by the largest absolute coefficient at the fixed point.
 
-The table compares [v1.0.2 and the corrected calculation](docs/PARTIAL_ORBIT.md#verification). Each row counts changes in the first qualifying start among the twelve listed updates. The grid has 8,100 settings per row. A separate sweep holds the variances fixed and varies the share of informed traders across 100 settings.
+The [published comparison](docs/PARTIAL_ORBIT.md#verification) allows twelve starting points. The [new calculation](replication/compare_starts.py) allows all 1,000. Both require every intervening update to meet the limit. The columns count how many of the 6,267 stable settings return different starts under [v1.0.2](https://github.com/MateoBodon/learning-from-prices-reproduction/tree/8763c2a00d0bd16a37b6a3c4cbed2baa3aeca9ba) and the corrected rule.
 
-| Error limit | Grid | Sweep |
+| Limit | Listed starts | All starts |
 | ---: | ---: | ---: |
-| 5% | 2,320 | 38 |
-| 1% | 3,805 | 35 |
-| 0.1% | 3,824 | 26 |
-| 0.01% | 3,176 | 21 |
-| **Total** | **13,125** | **120** |
+| 5% | 2,320 | 2,843 |
+| 1% | 3,805 | 5,011 |
+| 0.1% | 3,824 | 5,948 |
+| 0.01% | 3,176 | 5,983 |
+| **Total** | **13,125** | **19,785** |
 
-A single setting can contribute to all four rows. At least one answer changed at 5,823 grid settings and 51 sweep settings. Most grid changes came early. In 5,013 cases the answer moved from update 2 to 1, and in 3,976 it moved from 3 to 2. The list can also hide a change. At the [benchmark](docs/PARTIAL_ORBIT.md#consequences-for-persistence) the 0.1% limit first holds at update 11 instead of 12. Both round up to 20 on the list.
+The list misses **6,660 changes**. Of those, 5,410 bring the start forward by a single update. The other 1,250 save two or more updates. The [largest hidden change](docs/PARTIAL_ORBIT.md#the-size-of-the-timing-change) is from 938 to 590.
+
+There are 11,926 comparisons with the same qualifying start on the list. Only 5,266 agree on the actual first update. In 17 further comparisons neither path qualifies.
+
+All eight newly qualifying paths appear at 1,000 on the list. Only one needs all 1,000 updates. For example, when 36% of traders are informed and all three variances are 0.16, the old rule still exceeds the 0.1% limit at update 1,000. The corrected error falls from 0.100199% at update 898 to 0.099737% at 899 and stays within the limit.
+
+### Settings and error limits
+
+A setting can contribute to all four rows. At least one listed answer changes at 5,823 of 8,100 settings. Counting every possible start raises that number to **6,186**. At the extra 363 settings the published answers agree at every limit. The 81 stable settings with no change at any limit all have fully informed traders.
+
+A separate sweep holds the variances at 0.16, 0.12 and 0.10 and varies the share of informed traders. Of 100 settings, 61 are stable. At least one answer changes in 60 of those settings, compared with 51 on the list. The list misses 107 changes across the four limits.
+
+| Limit | Listed starts | All starts |
+| ---: | ---: | ---: |
+| 5% | 38 | 49 |
+| 1% | 35 | 58 |
+| 0.1% | 26 | 60 |
+| 0.01% | 21 | 60 |
+| **Total** | **120** | **227** |
 
 ## Local stability
 
